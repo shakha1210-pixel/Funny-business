@@ -4,7 +4,9 @@ This is the single living task ledger. Keep it adjacent to the root README. Upda
 
 ## Current checkpoint
 
-**Active milestone:** SQLite benchmark v2 methodology, representative workload validation, and persistence decision.
+**Active milestone:** Workspace product discovery — functional baseline audit, reference-product research, workflow requirements, and gap analysis.
+
+**Queued technical workstream:** SQLite benchmark v2 representative workload validation and persistence decision. Keep it tracked; resume it when it does not conflict with the active Workspace discovery sequence.
 
 The Workspace, Session, browser host, read-only filesystem, and user-message capture vertical slices exist. A real model provider, assistant messages, tool execution, and resumable agent runs do not exist yet.
 
@@ -24,6 +26,35 @@ The Workspace, Session, browser host, read-only filesystem, and user-message cap
 12. [ ] Add hosted provider through host-owned credentials and explicit network policy.
 13. [ ] Only then expand tool execution, permission approvals, and OS sandbox integration.
 
+
+## Active Workspace product milestone
+
+**Status:** planning established; audit execution not yet started. No UI redesign or implementation change is authorized by this milestone until its evidence gates are met.
+
+1. [ ] **Phase 0 — Repository baseline:** map visible UI surfaces to real host/API/domain behavior; inventory tests, mocks, placeholders, persistence, and recovery paths.
+2. [ ] **Phase 1 — Reference audit:** inspect DeepSeek Harness and a small set of complementary workspace products through real workflows; record verified strengths, limitations, friction, and failure behavior.
+3. [ ] **Phase 2 — Workflow requirements:** define and prioritize end-to-end user journeys with measurable acceptance criteria.
+4. [ ] **Phase 3 — Gap analysis:** classify each capability as Existing, Partial, Missing, Broken, Proposed, or Deferred with repository evidence and user impact.
+5. [ ] **Phase 4 — Architecture decisions:** settle navigation, layout, panel composition, delivery form factor, and capability boundaries only after workflow and gap evidence.
+6. [ ] **Phase 5 — Functional vertical slices:** implement one coherent workflow at a time across UI, host, domain/runtime, persistence, security, and tests.
+7. [ ] **Phase 6 — Product validation:** run unit/integration/E2E, accessibility, interruption/recovery, concurrency, and representative cross-platform performance checks.
+
+### Immediate next actions
+
+- [ ] Establish a clean, current main baseline and inspect the current browser UI and host API together.
+- [ ] Build a capability inventory linking each visible UI control to its actual implementation and tests.
+- [ ] Mark placeholder, mock-only, read-only, and not-yet-connected surfaces explicitly.
+- [ ] Start the reference workflow audit only after the Funny-business baseline is recorded.
+- [ ] Publish a prioritized gap matrix before proposing a new layout or changing the UI.
+
+### Workspace milestone acceptance rules
+
+- No capability is marked Existing without implementation and verification evidence.
+- A UI component, route, type, or mock alone is not proof of functionality.
+- Every high-priority workflow must include success, failure, cancellation, and recovery expectations as applicable.
+- Every implementation slice must include real host/runtime behavior and meaningful tests; visual completion alone does not close a task.
+- Desktop/web direction and layout architecture remain undecided until the audit supports a decision.
+- Record findings and verification in this ledger and update WORKSPACE_REQUIREMENTS.md when requirements or audit conclusions materially change.
 
 ## Current benchmark v2 checkpoint
 
