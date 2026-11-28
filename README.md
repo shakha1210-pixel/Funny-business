@@ -6,7 +6,7 @@ Funny-business combines project Workspaces, durable Sessions, an agent runtime, 
 
 ## Current status
 
-Early but working prototype: plugin core, Workspace and Session metadata, loopback development host, connected browser UI, read-only Workspace file access, and durable user-message capture. Agent execution, assistant/tool messages, real model providers, native desktop shell, and OS-enforced sandboxing are not implemented yet. pnpm and Rust lockfiles are committed; cross-platform SQLite benchmarking is the active persistence evaluation milestone.
+Early but working prototype: plugin core, Workspace and Session metadata, loopback development host, connected browser UI, read-only Workspace file access, and durable user-message capture. Agent execution, assistant/tool messages, real model providers, native desktop shell, and OS-enforced sandboxing are not implemented yet. pnpm and Rust lockfiles are committed; the Workspace product/functional audit is the next active milestone; SQLite remains a tracked persistence evaluation workstream.
 
 ## Principles
 
@@ -21,6 +21,7 @@ Early but working prototype: plugin core, Workspace and Session metadata, loopba
 
 - [Architecture & Engineering Handbook](ARCHITECTURE.md) — canonical system design, contracts, security, persistence, research, and open decisions.
 - [Task Chain & Engineering Log](TASKS.md) — current milestone, completed work, blockers, verification, and next actions.
+- [Workspace Requirements & Functional Audit](WORKSPACE_REQUIREMENTS.md) — product requirements, reference research method, functional-quality rubric, gap analysis, and delivery gates.
 
 ## Development
 
