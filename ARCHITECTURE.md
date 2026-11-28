@@ -284,6 +284,14 @@ Potential categories: model provider, agent tool, gateway, workspace provider, n
 
 Visual direction: dark-first neutral developer workspace, restrained accents, dense but readable hierarchy, responsive/collapsible panels. The current browser UI is a prototype; desktop shell and native directory picker remain future work.
 
+### Workspace product workflow and functional acceptance
+
+The Workspace product requirements, functional-quality rubric, reference-product audit method, repository baseline audit, and phased delivery gates are maintained in [WORKSPACE_REQUIREMENTS.md](WORKSPACE_REQUIREMENTS.md).
+
+The interface is a projection of real host-owned capabilities, not a substitute for them. A visible control is not considered functional unless its authorized operation, runtime behavior, state ownership, persistence/recovery behavior, and meaningful failure paths are implemented and verified. Mock or placeholder behavior must be explicitly labeled and must not be represented as production functionality.
+
+Workspace navigation, layout composition, panel model, and desktop/web delivery order remain open product decisions. Resolve them from validated end-to-end workflows, repository gap analysis, accessibility, security, and measured platform constraints—not from screenshot similarity or reference-product convention.
+
 ## 9. Security baseline and threat model
 
 Treat model output, generated code/commands, plugins, repositories, notebooks, datasets, browser content, and remote responses as untrusted.
