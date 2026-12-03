@@ -22,6 +22,7 @@ export class SqliteWorkerUnavailableError extends Error {
 export class SqliteAgentRuntimeWorker {
   #worker;
   #pending = new Map();
+  #admittedRequests = 0;
   #nextId = 1;
   #maxPending;
   #state = "starting";
@@ -58,7 +59,7 @@ export class SqliteAgentRuntimeWorker {
   }
 
   get pendingRequests() {
-    return this.#pending.size;
+    return this.#admittedRequests;
   }
 
   get state() {
@@ -66,25 +67,38 @@ export class SqliteAgentRuntimeWorker {
   }
 
   async #request(method, input = {}, allowClosing = false) {
-    await this.#ready;
     if (this.#failure) throw this.#failure;
-    if (this.#state !== "ready" && !(allowClosing && this.#state === "closing")) {
+    if (this.#state !== "starting" && this.#state !== "ready" &&
+        !(allowClosing && this.#state === "closing")) {
       throw new SqliteWorkerUnavailableError("SQLite worker is " + this.#state);
     }
-    if (this.#pending.size >= this.#maxPending) {
+    if (this.#admittedRequests >= this.#maxPending) {
       throw new SqliteWorkerQueueFullError(this.#maxPending);
     }
 
-    const id = this.#nextId++;
-    return new Promise((resolve, reject) => {
-      this.#pending.set(id, { resolve, reject, method });
-      try {
-        this.#worker.postMessage({ id, method, input });
-      } catch (error) {
-        this.#pending.delete(id);
-        reject(error);
+    // Reserve capacity before awaiting startup so calls made during worker
+    // initialization are subject to the same bound as ready-state RPCs.
+    this.#admittedRequests += 1;
+    try {
+      await this.#ready;
+      if (this.#failure) throw this.#failure;
+      if (this.#state !== "ready" && !(allowClosing && this.#state === "closing")) {
+        throw new SqliteWorkerUnavailableError("SQLite worker is " + this.#state);
       }
-    });
+
+      const id = this.#nextId++;
+      return await new Promise((resolve, reject) => {
+        this.#pending.set(id, { resolve, reject, method });
+        try {
+          this.#worker.postMessage({ id, method, input });
+        } catch (error) {
+          this.#pending.delete(id);
+          reject(error);
+        }
+      });
+    } finally {
+      this.#admittedRequests -= 1;
+    }
   }
 
   #onMessage(message) {
