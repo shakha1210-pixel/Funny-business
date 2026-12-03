@@ -318,7 +318,23 @@ The product requirements, functional-quality rubric, reference-product audit met
 
 The interface is a projection of real host-owned capabilities, not a substitute for them. A visible control is not considered functional unless its authorized operation, runtime behavior, state ownership, persistence/recovery behavior, and meaningful failure paths are implemented and verified. Mock or placeholder behavior must be explicitly labelled and must not be represented as production functionality.
 
-Workspace navigation, layout composition, panel model, and desktop/web delivery order remain open product decisions. Resolve them from validated end-to-end workflows, repository gap analysis, accessibility, security, and measured platform constraints—not from screenshot similarity or reference-product convention.
+### Accepted initial UI information-architecture decision: Conversation-first
+
+The application opens into a **Conversation-first** home surface: a ready-to-use new-conversation composer is the primary entry point, rather than a dashboard or automatically reopening the last Session. This is an accepted initial product decision from 2026-12-03. It defines the starting screen only; it does not imply that an AI provider or Agent Runtime is already implemented.
+
+The shell is organized into four predictable regions:
+- **Left navigation:** New Conversation; Workspace/project list; Sessions within the selected project; Activity; Extensions; Automations; Settings.
+- **Central work surface:** the active conversation and its outputs. Empty state offers concise, context-aware starting suggestions.
+- **Bottom composer:** message input, attachment/action entry, selected model/provider when available, execution mode when implemented, and send/cancel controls. Unavailable capabilities must be visibly disabled or explained.
+- **Contextual right panel:** Files, Git/diffs, run details, tool activity, approvals, and diagnostics appear only when relevant to the selected context; it is collapsible and must not duplicate global navigation.
+
+Project selection establishes context for the central conversation and its Sessions; it must not silently change filesystem grants or execution permissions. Session selection restores that Session's conversation context. A new conversation must have an explicit, predictable Workspace association (or an explicitly unscoped state) and must never silently attach to an unrelated project.
+
+The interface follows progressive disclosure: global navigation stays stable, task-specific tools live in contextual panels or command access, and advanced controls do not clutter the default composer. Search/command access (including a keyboard-accessible command menu) is a discovery mechanism, not a substitute for visible navigation of core objects.
+
+Responsive behavior may collapse the left navigation and contextual panel, but must preserve clear context, keyboard access, focus restoration, and a reliable path back to both. This shell decision does not settle desktop-versus-web delivery, final panel dimensions, visual styling details, or implementation technology.
+
+Validate this information architecture against the real Workspace → Session → message → restart workflow, control-by-control runtime inventory, accessibility, and responsive testing before treating the UI redesign as implemented.
 
 ## 9. Security baseline and threat model
 
