@@ -37,7 +37,7 @@ class MemoryAgentRuntimePersistence implements AgentRuntimePersistence {
       }
       const run = this.#runs.get(prior.runId);
       const userMessage = this.#messages.get(prior.userMessageId);
-      const queuedEvent = this.#events.get(prior.runId)?.[0];
+      const queuedEvent = this.#events.get(prior.runId)?.[0] as AgentRunEvent<{ readonly messageId: string }> | undefined;
       if (!run || !userMessage || !queuedEvent) throw new Error("Committed operation receipt is incomplete");
       return copy({ run, userMessage, receipt: prior, queuedEvent, replayed: true });
     }
