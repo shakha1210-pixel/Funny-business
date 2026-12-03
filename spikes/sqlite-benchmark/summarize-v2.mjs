@@ -24,7 +24,7 @@ async function walk(directory) {
   for (const entry of entries) {
     const path = join(directory, entry.name);
     if (entry.isDirectory()) files.push(...await walk(path));
-    else if (entry.isFile() && /^repeat-.*\\.json$/i.test(entry.name)) files.push(path);
+    else if (entry.isFile() && /^repeat-.*\.json$/i.test(entry.name)) files.push(path);
   }
   return files;
 }
