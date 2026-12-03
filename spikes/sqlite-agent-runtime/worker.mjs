@@ -1,5 +1,6 @@
 import { parentPort, workerData } from "node:worker_threads";
 import { DatabaseSync } from "node:sqlite";
+import { randomUUID } from "node:crypto";
 
 if (!parentPort) throw new Error("SQLite worker must run in a Worker Thread");
 
@@ -74,7 +75,7 @@ function readEvent(sequence) {
 function appendEvent(runId, occurredAt, type, payload) {
   const result = db.prepare(
     "INSERT INTO agent_run_events(id, run_id, occurred_at, type, payload_json) VALUES (?, ?, ?, ?, ?)"
-  ).run("event:" + crypto.randomUUID(), runId, occurredAt, type, payload === undefined ? null : json(payload));
+  ).run("event:" + randomUUID(), runId, occurredAt, type, payload === undefined ? null : json(payload));
   return readEvent(Number(result.lastInsertRowid));
 }
 function transaction(action) {
@@ -200,6 +201,11 @@ function handle(method, input) {
     case "startRun": return startRun(input);
     case "finishRun": return finishRun(input);
     case "getRun": return readRun(input.runId);
+    case "diagnostics": return {
+      journalMode: db.prepare("PRAGMA journal_mode").get().journal_mode,
+      synchronous: db.prepare("PRAGMA synchronous").get().synchronous,
+      foreignKeys: db.prepare("PRAGMA foreign_keys").get().foreign_keys,
+    };
     case "getOperationReceipt": {
       const row = db.prepare("SELECT * FROM agent_operation_receipts WHERE operation_id = ?").get(input.operationId);
       return row ? {
