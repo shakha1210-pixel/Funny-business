@@ -4,7 +4,7 @@ This is the single living task ledger. Keep it adjacent to the root README. Upda
 
 ## Current checkpoint
 
-**Active milestone:** Agent Runtime transactional persistence adapter contract. SQLite is the accepted target architecture (ADR-0001); binding selection and production rollout remain gated.
+**Active milestone:** Worker-isolated SQLite Agent Runtime persistence proof. SQLite is the accepted target architecture (ADR-0001); binding selection and production rollout remain gated.
 
 The Workspace, Session, browser host, read-only filesystem, and user-message capture vertical slices exist. A real model provider, assistant messages, tool execution, and resumable agent runs do not exist yet.
 
@@ -18,12 +18,14 @@ The Workspace, Session, browser host, read-only filesystem, and user-message cap
 6. [x] Rerun the corrected FULL/NORMAL benchmark on all three OSes and inspect all 90 JSON samples plus per-OS summary.md artifacts (runs 45971533752 and 46024330392).
 7. [x] Define and execute SQLite benchmark v2 methodology and hosted CI validation; retain physical-device, packaging, migration, and durability gates before selecting a production binding or rolling out storage.
 8. [x] Specify AgentRun/message/event schema, provider contract, state machine, and restart-interruption policy in the pure domain contract.
-9. [ ] Define a binding-neutral transactional persistence adapter and reusable contract tests (current implementation slice).
-10. [ ] Implement the SQLite adapter behind a host-owned worker boundary; keep JSON as the active prototype until migration/rollback gates pass.
-11. [ ] Implement the host-owned run coordinator with idempotent acceptance, bounded scheduling, cancellation, durable events, and restart reconciliation.
-12. [ ] Add assistant/tool message persistence projections and host API/feed/Composer integration.
-13. [ ] Add real local/hosted model providers only after provider boundary, credentials, network policy, and explicit data-egress consent pass review.
-14. [ ] Only then expand tool execution, permission approvals, and OS sandbox integration.
+9. [x] Define a binding-neutral transactional persistence adapter contract and reusable contract tests (PR #24; CI #503 passed on Ubuntu/Windows/macOS).
+10. [ ] Prove a host-owned Worker Thread boundary for the SQLite candidate, with bounded in-flight requests, WAL/FULL, atomic AgentRun writes, and receipt-based recovery (current spike; production adapter not yet promoted).
+11. [ ] Complete versioned schema migrations, busy retry/backoff, worker shutdown/crash/queue tests, and physical-device/package validation before selecting a production binding.
+12. [ ] Implement the production SQLite adapter for the persistence contract and migration/rollback from JSON only after ADR-0001 gates pass.
+13. [ ] Implement the host-owned run coordinator with idempotent acceptance, bounded scheduling, cancellation, durable events, and restart reconciliation.
+14. [ ] Add assistant/tool message persistence projections and host API/feed/Composer integration.
+15. [ ] Add real local/hosted model providers only after provider boundary, credentials, network policy, and explicit data-egress consent pass review.
+16. [ ] Only then expand tool execution, permission approvals, and OS sandbox integration.
 
 
 ## Current benchmark v2 checkpoint
@@ -165,7 +167,7 @@ Within this workload, NORMAL increased median throughput over FULL on every OS a
 
 - No production Agent Runtime, assistant messages, tool messages, model provider, or resumable run execution.
 - User messages and Session metadata are separate JSON stores; cross-store atomicity is not guaranteed.
-- SQLite remains a spike/evaluation candidate, not production persistence; runs 45915331479 and 45971533752 are hosted-runner evidence only, with the latter separating FULL and NORMAL.
+- SQLite is accepted as the target production persistence architecture, but no production binding or storage cutover is authorized yet. Hosted benchmark runs are evaluation evidence only; the Worker Thread Agent Runtime implementation remains an experimental spike.
 - pnpm-lock.yaml and Cargo.lock are merged, but the main Node CI install has not yet been switched to frozen-lockfile mode.
 - No real OS sandbox, process execution broker, permission approval UI, or credential vault.
 - Filesystem adapter is read-only and retains intermediate-component TOCTOU risk.
@@ -185,8 +187,9 @@ Within this workload, NORMAL increased median throughput over FULL on every OS a
 
 Planning baseline: `AGENT_RUNTIME_PLAN.md`. The existing Agent Runtime types are contracts only; no coordinator/provider/tool execution is implemented. Do not treat this plan as completed implementation.
 
-- [ ] Decide and document the production transaction adapter and durability policy; SQLite remains an evaluation candidate and JSON remains the prototype store.
-- [ ] Define durable run, message, idempotency receipt, and ordered event persistence with migrations and crash-recovery semantics.
+- [x] Accept SQLite as the target transactional architecture and document the initial WAL/FULL baseline plus production adoption gates in ADR-0001; binding and cutover remain gated.
+- [x] Define the binding-neutral persistence contract and contract tests (PR #24).
+- [ ] Promote the Worker Thread SQLite proof into a versioned, production-ready adapter only after binding/runtime, migration, backup/restore, worker, physical-device, packaging, and rollback gates pass.
 - [ ] Implement host-owned Agent Runtime coordinator, bounded scheduler, idempotent acceptance, cancellation, and interrupted-run recovery.
 - [ ] Add deterministic test-only provider and lifecycle/failure/recovery tests; do not ship it as a production model.
 - [ ] Add host API for run submission, status, cancellation, and ordered resumable event feed.
