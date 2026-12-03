@@ -247,7 +247,15 @@ No binding has been selected. pnpm-lock.yaml (pnpm 10.0.0) and Rust Cargo.lock p
 
 ## 7. Plugin and extension architecture
 
-Plugins declare stable ID, version, dependencies, services/events, requested permissions, and setup/teardown hooks. Activation is transactional: failed setup disposes registered resources in reverse order. Plugins cannot grant themselves permissions.
+Plugins declare stable ID, version, dependencies, services/events, requested permissions, and setup/teardown hooks. Plugins cannot grant themselves permissions.
+
+### Current host-owned lifecycle implementation
+- `PluginManager` serializes mount, unmount, and shutdown operations.
+- A plugin may depend only on plugins that are already mounted; active dependents prevent dependency removal.
+- Setup-time service registrations are rolled back in reverse order when setup fails. A plugin-specific disposer is only available after setup resolves successfully and returns it.
+- After successful mount, cleanup runs in reverse registration order. Successful cleanup steps are removed; failed steps remain attached to the mounted plugin so a later unmount/shutdown can retry them.
+- Shutdown attempts independent dependency branches even when one branch is blocked by a failed disposer. It reports a dependency cycle only when the remaining unattempted graph actually contains one; an acyclic remainder may instead be blocked by an earlier cleanup failure.
+- **Known design gap:** if setup fails and a setup-time disposer itself fails, the current rollback path reports the error but does not retain that disposer for retry. The current public service-registry disposer is synchronous map deletion, so this failure is not presently reproducible through that API. A future cleanup-registration API and ownership model require a separate design decision tracked in issue #18; do not invent a regression test for an unreachable failure path.
 
 Potential categories: model provider, agent tool, gateway, workspace provider, notebook provider, UI extension, skill pack, storage provider. Plugin isolation and manifest compatibility are not implemented yet. A plugin process is not automatically a sandbox.
 
