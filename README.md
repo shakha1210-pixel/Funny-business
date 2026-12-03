@@ -20,7 +20,9 @@ Early but working prototype: plugin core, Workspace and Session metadata, loopba
 ## Start here
 
 - [Architecture & Engineering Handbook](ARCHITECTURE.md) — canonical system design, contracts, security, persistence, research, and open decisions.
-- [Task Chain & Engineering Log](TASKS.md) — current milestone, completed work, blockers, verification, and next actions.\n- [Workspace Requirements & Functional Audit](WORKSPACE_REQUIREMENTS.md) — product requirements, functional-quality rubric, workflow audit method, and delivery gates.\n- [Workspace Phase 0 Baseline Audit](WORKSPACE_AUDIT.md) — evidence-backed source-level capability inventory and current gaps.
+- [Task Chain & Engineering Log](TASKS.md) — current milestone, completed work, blockers, verification, and next actions.
+- [Workspace Requirements & Functional Audit](WORKSPACE_REQUIREMENTS.md) — product requirements, functional-quality rubric, workflow audit method, and delivery gates.
+- [Workspace Phase 0 Baseline Audit](WORKSPACE_AUDIT.md) — evidence-backed source-level capability inventory and current gaps.
 
 ## Development
 
