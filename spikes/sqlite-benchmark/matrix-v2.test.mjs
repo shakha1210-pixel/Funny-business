@@ -41,8 +41,9 @@ test("matrix runner stores complete raw repetitions and summarizer groups by OS 
   const summary = spawnSync(process.execPath, [summarizer, output, "--expected-repeats=2"], { encoding: "utf8" });
   assert.equal(summary.status, 0, summary.stderr);
   assert.match(summary.stdout, /SQLite benchmark v2 summary — 4 raw repetitions/);
-  assert.match(summary.stdout, /linux \| FULL \| node:sqlite DatabaseSync \| 2 \|/);
-  assert.match(summary.stdout, /linux \| NORMAL \| node:sqlite DatabaseSync \| 2 \|/);
+  const platform = ({ win32: "windows", darwin: "macos" })[process.platform] ?? process.platform;
+  assert.ok(summary.stdout.includes(`| ${platform} | FULL | node:sqlite DatabaseSync | 2 |`));
+  assert.ok(summary.stdout.includes(`| ${platform} | NORMAL | node:sqlite DatabaseSync | 2 |`));
 });
 
 test("v2 summarizer rejects incomplete repetition groups", async (t) => {
