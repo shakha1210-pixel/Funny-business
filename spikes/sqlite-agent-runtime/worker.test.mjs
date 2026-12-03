@@ -176,7 +176,27 @@ workerTest("a restarted worker recovers a committed operation receipt without du
   assert.equal((await reopened.listEvents(input.run.id)).length, 1);
 });
 
-workerTest("worker RPC applies a bounded pending-request limit", async (t) => {
+workerTest("worker RPC applies the pending-request limit before worker readiness", async (t) => {
+  const worker = new SqliteAgentRuntimeWorker({
+    filename: ":memory:",
+    maxPendingRequests: 1,
+    workerUrl: new URL("./startup-worker.test-fixture.mjs", import.meta.url),
+  });
+  t.after(async () => {
+    try { await worker.close(); } catch { await worker.terminate().catch(() => {}); }
+  });
+
+  const first = worker.getRun("first");
+  assert.equal(worker.pendingRequests, 1);
+  await assert.rejects(worker.getRun("second"), SqliteWorkerQueueFullError);
+  assert.equal(worker.pendingRequests, 1);
+  assert.equal(await first, null);
+  assert.equal(worker.pendingRequests, 0);
+
+  assert.equal(await worker.getRun("after-ready"), null);
+});
+
+workerTest("worker RPC applies a bounded pending-request limit after readiness", async (t) => {
   const { worker } = await createWorker(t, { maxPendingRequests: 1 });
   const first = worker.getRun("missing-run");
   const second = worker.getRun("another-missing-run");
