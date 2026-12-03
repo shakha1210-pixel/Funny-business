@@ -26,9 +26,9 @@ Connect the Conversation Composer to a host-owned Agent Runtime without giving t
 7. **No blind replay.** A queued/running run found after restart becomes `interrupted` unless a future provider explicitly supports safe, idempotent resumption. Never repeat a provider request or external side effect just because acknowledgement was lost.
 8. **No fake production provider.** A deterministic provider may be used in tests only. With no configured real provider, return an explicit unavailable result.
 
-## Persistence direction (proposed; not yet accepted)
+## Persistence direction (accepted architecture; rollout gated)
 
-See [ADR-0001: Transactional persistence for Agent Runtime](docs/decisions/ADR-0001-sqlite-persistence.md). The current recommendation is SQLite as the target transactional persistence model, with a domain-neutral adapter boundary. The production Node binding remains unselected because this repository supports Node >=22 and the built-in SQLite API has different maturity across supported Node release lines. Synchronous database work must be isolated from the HTTP/event loop. Production adoption remains gated on binding/runtime compatibility, physical-device validation, migration/rollback, packaging/license review, and durability tests.
+See [ADR-0001: Transactional persistence for Agent Runtime](docs/decisions/ADR-0001-sqlite-persistence.md). SQLite is accepted as the target transactional persistence architecture, with a domain-neutral adapter boundary. The production Node binding remains unselected because this repository supports Node >=22 and the built-in SQLite API has different maturity across supported Node release lines. Synchronous database work must be isolated from the HTTP/event loop. Production adoption remains gated on binding/runtime compatibility, physical-device validation, migration/rollback, packaging/license review, and durability tests.
 
 ## Required host-facing contract
 
@@ -46,7 +46,7 @@ The exact public API and event payload schemas must be typed and validated. Do n
 
 The current independent JSON snapshots cannot atomically persist a user message, run, idempotency receipt, assistant response, and ordered event sequence. Do not implement a production coordinator by chaining those writes and implying atomicity.
 
-Before durable execution is enabled, choose and validate a production transaction adapter or explicitly label the implementation a non-durable prototype with crash semantics. The SQLite spike is a candidate, not a decision. The transaction boundary must support:
+Before durable execution is enabled, choose and validate a production transaction adapter or explicitly label the implementation a non-durable prototype with crash semantics. The SQLite spike is supporting evaluation evidence, not sufficient by itself to authorize production rollout. The transaction boundary must support:
 
 1. Validate Session, input bounds, provider availability, context consent, and idempotency key.
 2. Prepare stable message/run/operation IDs and immutable records.
@@ -97,7 +97,7 @@ The first implementation must bound concurrent runs, queue depth, input/output s
 
 ## Ordered implementation tasks
 
-1. Persistence decision and transaction adapter acceptance criteria.
+1. Persistence adapter contract and implementation proof, retaining the production rollout gates in ADR-0001.
 2. Durable run/message/event schema and migration/recovery tests.
 3. Coordinator + idempotent acceptance + bounded scheduler + cancellation.
 4. Test-only deterministic provider and full lifecycle tests.
