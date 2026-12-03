@@ -153,3 +153,12 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
  .message-bubble.user-message{max-width:94%}
  .agent-messages{padding-left:0;padding-right:0}
 }
+
+/* Composer stage 3: clear capability states and draft feedback */
+.composer-action{height:29px;display:inline-flex;align-items:center;gap:6px;padding:0 9px;border:1px solid #373943;border-radius:7px;background:#22242b;color:#858995;font-size:11px}
+.composer-action:disabled{opacity:.62;cursor:not-allowed}
+.mode-pill{display:inline-flex;align-items:center;gap:5px}
+.mode-pill small{font-size:8px;color:#777b86;border-left:1px solid #3a3c45;padding-left:5px}
+#draft-status{color:#a99ad6;white-space:nowrap}
+.send-button:disabled{opacity:.35;cursor:not-allowed;transform:none}
+@media(max-width:640px){.composer-action span{display:none}.mode-pill small{display:none}.composer-tools{gap:5px}.mode-pill{padding:6px 6px}}
