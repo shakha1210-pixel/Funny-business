@@ -130,3 +130,26 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 
 .resume-link{margin:10px 0 0 6px;padding:7px 4px;border:0;background:transparent;color:#9c91ba;text-align:left;font-size:10px}
 .resume-link:hover{color:#d8ccff}
+
+/* Conversation UX refinements */
+#recent-sessions{max-height:min(42vh,420px);padding-right:2px}
+.task-row>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.task-row[aria-current="page"]{background:#292536;color:#e7deff}
+.task-row[aria-current="page"] .task-indicator{background:#b49aff;box-shadow:0 0 0 3px #a78bfa20}
+.resume-link[hidden]{display:none}
+.breadcrumbs strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(34vw,320px)}
+.agent-messages{scroll-behavior:smooth;overscroll-behavior:contain}
+.message-bubble.user-message{align-self:flex-end;width:fit-content;max-width:min(88%,620px);background:#292438;border-color:#514568;border-radius:13px 13px 4px 13px}
+.message-bubble.user-message .message-role{color:#c3b0ff}
+.message-bubble.user-message p{overflow-wrap:anywhere}
+.message-bubble time{font-variant-numeric:tabular-nums;text-align:right}
+.agent-composer textarea{max-height:220px;overflow-y:auto;transition:height .08s ease}
+.send-button{transition:transform .15s ease,background .15s ease}
+.send-button:hover:not(:disabled){transform:translateY(-1px);background:#b8a5ff}
+.send-button:focus-visible{outline-offset:3px}
+@media(max-width:640px){
+ .breadcrumbs{gap:6px;font-size:11px}
+ .breadcrumbs strong{max-width:34vw}
+ .message-bubble.user-message{max-width:94%}
+ .agent-messages{padding-left:0;padding-right:0}
+}
