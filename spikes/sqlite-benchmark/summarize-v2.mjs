@@ -48,7 +48,7 @@ for (const file of files) {
       artifact.repetition > artifact.repeats ||
       result?.benchmark !== "sqlite-mixed-application-v1" ||
       typeof result.runtime !== "string" || typeof result.arch !== "string" ||
-      typeof result.dataset !== "string" || typeof result.workloadFingerprint !== "string" ||
+      (!result.dataset || typeof result.dataset !== "object") || typeof result.workloadFingerprint !== "string" ||
       !Number.isFinite(result.operationsPerSecond) || result.operationsPerSecond <= 0 ||
       !Number.isFinite(result.totalMs) || result.totalMs <= 0 ||
       !Number.isFinite(result.latencyMs?.operation?.p50) ||
@@ -59,10 +59,11 @@ for (const file of files) {
     throw new Error(`Unexpected or incomplete v2 benchmark artifact: ${relative(root, file)}`);
   }
   const platform = normalizePlatform(result.platform);
-  const key = [
-    platform, result.runtime, result.arch, result.dataset,
+  const datasetKey = JSON.stringify(result.dataset);
+  const key = JSON.stringify([
+    platform, result.runtime, result.arch, datasetKey,
     result.synchronous, result.adapter, result.workloadFingerprint,
-  ].join("/");
+  ]);
   const samples = groups.get(key) ?? [];
   if (samples.some((sample) => sample.repetition === artifact.repetition)) {
     throw new Error(`Duplicate repetition ${artifact.repetition} in group ${key}: ${relative(root, file)}`);
@@ -86,7 +87,7 @@ console.log("");
 console.log("| OS | Node | Arch | Dataset | Sync | Adapter | Runs | Median ops/s (min–max) | Median op p50 ms | Median op p95 ms | Median op p99 ms | Median total ms |");
 console.log("|---|---|---|---|---|---|---:|---:|---:|---:|---:|---:|");
 for (const [key, samples] of [...groups.entries()].sort(([a], [b]) => a.localeCompare(b))) {
-  const [platform, runtime, arch, dataset, synchronous, adapter] = key.split("/");
+  const [platform, runtime, arch, dataset, synchronous, adapter] = JSON.parse(key);
   const throughput = samples.map((sample) => sample.operationsPerSecond);
   const p50 = samples.map((sample) => sample.latencyMs.operation.p50);
   const p95 = samples.map((sample) => sample.latencyMs.operation.p95);
