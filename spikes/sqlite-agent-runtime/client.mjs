@@ -117,6 +117,7 @@ export class SqliteAgentRuntimeWorker {
   acceptRun(input) { return this.#request("acceptRun", input); }
   startRun(input) { return this.#request("startRun", input); }
   finishRun(input) { return this.#request("finishRun", input); }
+  diagnostics() { return this.#request("diagnostics"); }
   getRun(runId) { return this.#request("getRun", { runId }); }
   getOperationReceipt(operationId) { return this.#request("getOperationReceipt", { operationId }); }
   listMessages(sessionId) { return this.#request("listMessages", { sessionId }); }
