@@ -29,6 +29,7 @@ export class SqliteAgentRuntimeWorker {
   #readyResolve;
   #readyReject;
   #ready;
+  #termination;
 
   constructor({ filename, maxPendingRequests = 64, workerUrl = new URL("./worker.mjs", import.meta.url) }) {
     if (!filename) throw new TypeError("A SQLite database filename is required");
@@ -126,7 +127,7 @@ export class SqliteAgentRuntimeWorker {
   async close() {
     if (this.#state === "closed") return;
     if (this.#state === "failed") {
-      await this.#worker.terminate();
+      await this.terminate();
       return;
     }
     await this.#ready;
@@ -146,13 +147,16 @@ export class SqliteAgentRuntimeWorker {
   /** Force termination is exposed for crash/recovery tests and host emergency shutdown. */
   async terminate() {
     if (this.#state === "closed") return;
-    this.#state = "failed";
-    const error = new SqliteWorkerUnavailableError("SQLite worker was terminated");
-    this.#failure = error;
-    this.#readyReject(error);
-    for (const pending of this.#pending.values()) pending.reject(error);
-    this.#pending.clear();
-    await this.#worker.terminate();
+    if (!this.#termination) {
+      this.#state = "failed";
+      const error = new SqliteWorkerUnavailableError("SQLite worker was terminated");
+      this.#failure = error;
+      this.#readyReject(error);
+      for (const pending of this.#pending.values()) pending.reject(error);
+      this.#pending.clear();
+      this.#termination = this.#worker.terminate();
+    }
+    await this.#termination;
   }
 }
 
