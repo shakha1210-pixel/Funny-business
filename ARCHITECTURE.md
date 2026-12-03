@@ -238,6 +238,10 @@ Report raw per-repetition JSON, median and min–max (and p95/p99 from raw opera
 
 A benchmark v2 pass means the evidence is complete and reproducible; it does not automatically authorize SQLite adoption. Production selection remains a separate architecture decision requiring all gates and an explicit ADR. FULL remains the conservative default unless a separately reviewed durability decision says otherwise.
 
+#### Harness implementation status (in progress)
+
+The benchmark-only Node adapter now executes the deterministic mixed Workspace/Session/message/run-event workload sequentially. A separate WAL contention probe opens four independent reader connections and one writer connection against the same database file, then validates committed read counts, writer receipts/change-log parity, foreign keys, integrity, and a passive checkpoint. Its CI smoke test is correctness coverage only; it is not yet the full repeated measurement matrix and does not establish production performance. Process-crash/ambiguous-commit recovery phases, explicit busy/retry accounting, raw artifact collection, and physical-device repetitions remain outstanding. The Workspace-level receipt has a nullable Session reference because Workspace mutations are not owned by a Session.
+
 ### SQLite binding candidates
 - Node 22 built-in node:sqlite: synchronous API and Active Development stability; evaluate event-loop impact and worker ownership.
 - better-sqlite3: mature synchronous Node-API option with prebuild coverage; validate platform/package provenance and fallback compilation.
