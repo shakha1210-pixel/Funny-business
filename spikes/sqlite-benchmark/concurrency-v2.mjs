@@ -52,6 +52,7 @@ async function runWorker() {
     type: "done", role, iterations, rowsRead,
     latencyMs: { p50: percentile(samples, 0.5), p95: percentile(samples, 0.95), p99: percentile(samples, 0.99) },
   });
+  parentPort.close();
 }
 
 async function main() {
