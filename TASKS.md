@@ -4,7 +4,9 @@ This is the single living task ledger. Keep it adjacent to the root README. Upda
 
 ## Current checkpoint
 
-**Active milestone:** Workspace product discovery — source-level baseline audit, runtime verification, reference workflow research, and prioritized gap analysis.\n\n**Queued technical workstream:** SQLite physical-device validation and production persistence decision; benchmark v2 harness and hosted-runner evidence are complete, but SQLite remains unselected.
+**Active milestone:** Workspace product discovery — source-level baseline audit, runtime verification, reference workflow research, and prioritized gap analysis.
+
+**Queued technical workstream:** SQLite physical-device validation and production persistence decision; benchmark v2 harness and hosted-runner evidence are complete, but SQLite remains unselected.
 
 The Workspace, Session, browser host, read-only filesystem, and user-message capture vertical slices exist. A real model provider, assistant messages, tool execution, and resumable agent runs do not exist yet.
 
@@ -25,7 +27,26 @@ The Workspace, Session, browser host, read-only filesystem, and user-message cap
 13. [ ] Only then expand tool execution, permission approvals, and OS sandbox integration.
 
 
-## Active Workspace product milestone\n\n**Status:** Phase 0 source-level baseline audit recorded in `WORKSPACE_AUDIT.md` against main revision `46806ad7b6797882afac83b4280992b0420fd238`. This is repository inspection only; runtime/browser validation remains outstanding. No UI redesign or implementation behavior change is authorized until the evidence gates are met.\n\n1. [x] Establish the source-level repository baseline and map major visible surfaces to frontend wiring, host APIs, domain services, persistence, and tests.\n2. [ ] Run build, typecheck, and full tests on the current main revision; record exact CI/local evidence.\n3. [ ] Launch the app and verify Workspace → Session → user message → restart/recovery in a real browser.\n4. [ ] Complete the control-by-control runtime inventory, including placeholder/static states, keyboard/accessibility, and responsive behavior.\n5. [ ] Begin reference-product workflow audit after the Funny-business baseline is runtime-verified.\n6. [ ] Publish a prioritized requirements/gap matrix before proposing layout or navigation changes.\n\n### Workspace milestone acceptance rules\n\n- No capability is marked Existing without implementation and verification evidence.\n- A UI component, route, type, or mock alone is not proof of functionality.\n- High-priority workflows include success, failure, cancellation, and recovery expectations as applicable.\n- Each implementation slice includes real host/runtime behavior and meaningful tests.\n- Desktop/web direction and layout architecture remain undecided until workflow evidence supports a decision.\n\n## Current benchmark v2 checkpoint
+## Active Workspace product milestone
+
+**Status:** Phase 0 source-level baseline audit recorded in `WORKSPACE_AUDIT.md` against main revision `46806ad7b6797882afac83b4280992b0420fd238`. This is repository inspection only; runtime/browser validation remains outstanding. No UI redesign or implementation behavior change is authorized until the evidence gates are met.
+
+1. [x] Establish the source-level repository baseline and map major visible surfaces to frontend wiring, host APIs, domain services, persistence, and tests.
+2. [ ] Run build, typecheck, and full tests on the current main revision; record exact CI/local evidence.
+3. [ ] Launch the app and verify Workspace → Session → user message → restart/recovery in a real browser.
+4. [ ] Complete the control-by-control runtime inventory, including placeholder/static states, keyboard/accessibility, and responsive behavior.
+5. [ ] Begin reference-product workflow audit after the Funny-business baseline is runtime-verified.
+6. [ ] Publish a prioritized requirements/gap matrix before proposing layout or navigation changes.
+
+### Workspace milestone acceptance rules
+
+- No capability is marked Existing without implementation and verification evidence.
+- A UI component, route, type, or mock alone is not proof of functionality.
+- High-priority workflows include success, failure, cancellation, and recovery expectations as applicable.
+- Each implementation slice includes real host/runtime behavior and meaningful tests.
+- Desktop/web direction and layout architecture remain undecided until workflow evidence supports a decision.
+
+## Current benchmark v2 checkpoint
 
 - [x] Audited the existing harness scope: it is a sequential `session.create` microbenchmark, not a representative application workload.
 - [x] Drafted benchmark v2 methodology and acceptance gates in ARCHITECTURE.md: mixed Workspace/Session/message/run-event operations, one writer plus four readers, WAL/checkpoint measurements, process-crash/ambiguous-commit recovery, raw latency/resource metrics, CI-versus-local separation, and semantic-parity requirements.
@@ -77,7 +98,9 @@ The Workspace, Session, browser host, read-only filesystem, and user-message cap
 - [x] Corrected SQLite benchmark completed on Ubuntu/Windows/macOS (run 45971533752); 30 JSON results and summary.md per OS inspected. Results remain provisional hosted-runner evidence, not a binding decision.
 - [x] Follow-up corrected benchmark completed on Ubuntu/Windows/macOS (run 46024330392); all three jobs succeeded and all 90 JSON results plus per-OS summary.md artifacts were inspected. Results remain provisional hosted-runner evidence, not a binding decision.
 
-- [x] Merge retryable setup-cleanup implementation (PR #19; merge commit `7c37a76090fb3f840f49b69023a26671e9d334b7`); preserve pending-cleanup retry, dependency pinning, diagnostics, and shutdown ordering.\n\n## Plugin lifecycle checkpoint
+- [x] Merge retryable setup-cleanup implementation (PR #19; merge commit `7c37a76090fb3f840f49b69023a26671e9d334b7`); preserve pending-cleanup retry, dependency pinning, diagnostics, and shutdown ordering.
+
+## Plugin lifecycle checkpoint
 
 - [x] Add regression coverage for shutdown when a dependent plugin's disposer fails; verify independent plugins are still stopped and failed cleanup remains retryable (PR #17).
 - [x] Fix shutdown's false dependency-cycle diagnosis for an acyclic graph blocked by failed cleanup (PR #17).
@@ -90,7 +113,10 @@ The Workspace, Session, browser host, read-only filesystem, and user-message cap
 
 - [x] GitHub Actions run 47145042751 — PR #19 head `2325d1eb5febe2fe5a0b776328fb36e472125d75`; Node 22 typecheck, full tests, SQLite benchmark analysis/smoke checks, and build; Ubuntu/Windows/macOS success.
 - [x] GitHub Actions run 47137243282 — PR #17 plugin shutdown regression, typecheck, full tests, SQLite benchmark smoke checks, and build; Ubuntu/Windows/macOS success.
-- [x] GitHub Actions run 47162900539 — PR #20 latest-head CI, Ubuntu/Windows/macOS success.\n- [x] GitHub Actions run 47166379935 — PR #19 latest-head CI, Ubuntu/Windows/macOS success.\n- [x] Merge PR #20 SQLite benchmark v2 at `46806ad7b6797882afac83b4280992b0420fd238`; extended hosted workflow is active on main.\n- [x] GitHub Actions run 46024330392 — repeated SQLite WAL/FULL and WAL/NORMAL benchmark matrix; Ubuntu/Windows/macOS success, 30 JSON samples plus summary.md per OS.
+- [x] GitHub Actions run 47162900539 — PR #20 latest-head CI, Ubuntu/Windows/macOS success.
+- [x] GitHub Actions run 47166379935 — PR #19 latest-head CI, Ubuntu/Windows/macOS success.
+- [x] Merge PR #20 SQLite benchmark v2 at `46806ad7b6797882afac83b4280992b0420fd238`; extended hosted workflow is active on main.
+- [x] GitHub Actions run 46024330392 — repeated SQLite WAL/FULL and WAL/NORMAL benchmark matrix; Ubuntu/Windows/macOS success, 30 JSON samples plus summary.md per OS.
 - [x] GitHub Actions run 45911318923 — Agent Runtime contract + lifecycle tests, typecheck, full tests, benchmark smoke checks, and build; Ubuntu/Windows/macOS success.
 - [x] GitHub Actions run 45912851778 — post-pnpm-lockfile CI, success.
 - [x] GitHub Actions run 45913548321 — post-Cargo.lock SQLite Rust spike check on main, success.
