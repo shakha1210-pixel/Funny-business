@@ -147,7 +147,7 @@ function createExecutor(db) {
           const sessionId = `${operation.workspaceId}-session-0`;
           recordMutation(operation, {
             kind: "workspace.rename", eventType: "workspace.renamed",
-            entityType: "workspace", entityId: operation.workspaceId, sessionId, now,
+            entityType: "workspace", entityId: operation.workspaceId, sessionId: null, now,
           });
           db.exec("COMMIT");
         } catch (error) {
