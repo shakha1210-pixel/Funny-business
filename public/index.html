@@ -68,8 +68,8 @@
           <div class="composer-context"><span class="context-dot"></span><span id="composer-workspace">Choose a workspace to begin</span><button id="open-project" class="context-change">Change</button></div>
           <textarea id="agent-input" rows="3" placeholder="Message Funny Business..." aria-label="Message Funny Business"></textarea>
           <div class="composer-bottom">
-            <div class="composer-tools"><button title="More actions" aria-label="More actions">＋</button><button class="mode-pill" type="button" title="Model selection is not connected yet">◈ Auto</button><button class="mode-pill" type="button" title="Tool execution is not connected yet">⌁ Tools</button></div>
-            <div class="composer-send"><span class="composer-hint">Enter to send · Shift + Enter for newline</span><button class="send-button" id="send-prompt" aria-label="Send message" title="Send message">↑</button></div>
+            <div class="composer-tools"><button class="composer-action" id="add-context" type="button" disabled title="File attachments are not connected yet" aria-label="Add context — not connected">＋ <span>Add context</span></button><span class="mode-pill" title="Model selection is not connected yet">◈ Auto <small>Coming soon</small></span><span class="mode-pill" title="Tool execution is not connected yet">⌁ Tools <small>Coming soon</small></span></div>
+            <div class="composer-send"><span class="composer-hint" id="draft-status" aria-live="polite"></span><span class="composer-hint">Enter to send · Shift + Enter for newline</span><button class="send-button" id="send-prompt" aria-label="Send message" title="Send message" disabled>↑</button></div>
           </div>
         </div>
         <div class="composer-note">Messages are saved locally. AI execution is not connected yet.</div>
