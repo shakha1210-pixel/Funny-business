@@ -26,6 +26,10 @@ Connect the Conversation Composer to a host-owned Agent Runtime without giving t
 7. **No blind replay.** A queued/running run found after restart becomes `interrupted` unless a future provider explicitly supports safe, idempotent resumption. Never repeat a provider request or external side effect just because acknowledgement was lost.
 8. **No fake production provider.** A deterministic provider may be used in tests only. With no configured real provider, return an explicit unavailable result.
 
+## Persistence direction (proposed; not yet accepted)
+
+See [ADR-0001: Transactional persistence for Agent Runtime](docs/decisions/ADR-0001-sqlite-persistence.md). The current recommendation is SQLite as the target transactional persistence model, with a domain-neutral adapter boundary. The production Node binding remains unselected because this repository supports Node >=22 and the built-in SQLite API has different maturity across supported Node release lines. Synchronous database work must be isolated from the HTTP/event loop. Production adoption remains gated on binding/runtime compatibility, physical-device validation, migration/rollback, packaging/license review, and durability tests.
+
 ## Required host-facing contract
 
 The implementation should add a transport-neutral coordinator contract, with names finalized during implementation:
