@@ -74,8 +74,17 @@ The Workspace, Session, browser host, read-only filesystem, and user-message cap
 - [x] Corrected SQLite benchmark completed on Ubuntu/Windows/macOS (run 45971533752); 30 JSON results and summary.md per OS inspected. Results remain provisional hosted-runner evidence, not a binding decision.
 - [x] Follow-up corrected benchmark completed on Ubuntu/Windows/macOS (run 46024330392); all three jobs succeeded and all 90 JSON results plus per-OS summary.md artifacts were inspected. Results remain provisional hosted-runner evidence, not a binding decision.
 
+## Plugin lifecycle checkpoint
+
+- [x] Add regression coverage for shutdown when a dependent plugin's disposer fails; verify independent plugins are still stopped and failed cleanup remains retryable (PR #17).
+- [x] Fix shutdown's false dependency-cycle diagnosis for an acyclic graph blocked by failed cleanup (PR #17).
+- [x] Split the non-reproducible setup-rollback cleanup concern into a separate API/design issue (#18); do not fabricate a test against the current synchronous service-registry disposer.
+- [ ] Complete review and merge PR #17; issue #16 closes on merge.
+- [ ] Design any future setup-time cleanup registration API and retry ownership model before implementation (#18).
+
 ## Verification ledger
 
+- [x] GitHub Actions run 47137243282 — PR #17 plugin shutdown regression, typecheck, full tests, SQLite benchmark smoke checks, and build; Ubuntu/Windows/macOS success.
 - [x] GitHub Actions run 46024330392 — repeated SQLite WAL/FULL and WAL/NORMAL benchmark matrix; Ubuntu/Windows/macOS success, 30 JSON samples plus summary.md per OS.
 - [x] GitHub Actions run 45911318923 — Agent Runtime contract + lifecycle tests, typecheck, full tests, benchmark smoke checks, and build; Ubuntu/Windows/macOS success.
 - [x] GitHub Actions run 45912851778 — post-pnpm-lockfile CI, success.
