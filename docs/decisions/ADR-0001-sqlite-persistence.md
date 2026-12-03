@@ -1,6 +1,6 @@
 # ADR-0001: Transactional persistence for Agent Runtime
 
-- Status: Proposed
+- Status: Accepted (architecture direction; production rollout gated)
 - Date: 2026-12-04
 - Scope: Agent Runtime durable state; not a binding implementation/library selection
 
@@ -14,7 +14,7 @@ The application currently declares Node.js >=22. Node.js 22 documentation still 
 - https://nodejs.org/download/release/latest-v22.x/docs/api/sqlite.html
 - https://nodejs.org/download/release/latest-v24.x/docs/api/sqlite.html
 
-## Proposed direction
+## Accepted direction
 
 1. Adopt **SQLite as the target transactional persistence model** for the local-first host. Keep Workspace, Session, message, run, operation receipt, and durable event records in one database transaction domain.
 2. Introduce a transport/domain-neutral persistence adapter boundary. Domain services must not import SQLite APIs or expose SQL to the renderer.
@@ -50,4 +50,4 @@ Costs and risks:
 
 ## Current decision
 
-This is a proposal to adopt SQLite as the persistence architecture, not authorization to switch production storage. The production binding and rollout remain blocked on the gates above.
+The project accepts SQLite as the target production persistence architecture for the local-first host, with a domain-neutral persistence adapter boundary. This decision does **not** authorize an immediate production storage switch. JSON remains the active prototype store until a tested migration and rollback path is ready. The production binding, exact supported runtime range, and rollout remain blocked on every gate above. A follow-up implementation and adoption review must confirm the evidence before production cutover.
