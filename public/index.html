@@ -4,106 +4,109 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101114">
-  <title>Funny Business — Workspace</title>
+  <meta name="description" content="Funny Business — your local-first AI workspace">
+  <title>Funny Business</title>
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
-    <aside class="rail">
-      <div class="brand-mark">F<span>B</span></div>
-      <button class="rail-button active" data-view="workspace" aria-label="Workspace" title="Workspace">▦</button>
+    <aside class="rail" aria-label="Primary navigation">
+      <div class="brand-mark" aria-label="Funny Business">F<span>B</span></div>
+      <button class="rail-button active" data-view="workspace" aria-label="Workspace" title="Workspace">⌂</button>
       <button class="rail-button" data-view="models" aria-label="Models" title="Models">◈</button>
       <button class="rail-button" data-view="notebooks" aria-label="Notebooks" title="Notebooks">▤</button>
       <button class="rail-button" data-view="extensions" aria-label="Extensions" title="Extensions">⌘</button>
       <div class="rail-spacer"></div>
       <button class="rail-button" data-view="settings" aria-label="Settings" title="Settings">⚙</button>
-      <div class="avatar">Y</div>
+      <div class="avatar" aria-label="User profile">Y</div>
     </aside>
 
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
       <div class="sidebar-top">
-        <div><div class="eyebrow">YOUR WORKSPACE</div><button class="workspace-switcher" id="workspace-switcher"><span class="workspace-dot"></span> Funny Business <span class="chevron">⌄</span></button></div>
-        <button class="icon-button" id="sidebar-toggle" aria-label="Collapse sidebar">⇤</button>
+        <div><div class="eyebrow">WORKSPACE</div><button class="workspace-switcher" id="workspace-switcher"><span class="workspace-dot"></span> Funny Business <span class="chevron">⌄</span></button></div>
+        <button class="icon-button" id="sidebar-toggle" aria-label="Collapse sidebar" title="Collapse sidebar">⇤</button>
       </div>
       <div class="sidebar-actions">
-        <button class="action-button" id="new-chat"><span>＋</span> New task <kbd>⌘ K</kbd></button>
-        <button class="icon-button" id="search-button" aria-label="Search">⌕</button>
+        <button class="action-button" id="new-chat"><span>＋</span> New conversation <kbd>⌘ K</kbd></button>
+        <button class="icon-button" id="search-button" aria-label="Search" title="Search">⌕</button>
       </div>
-      <div class="nav-label">WORKSPACE</div>
-      <div class="tree-row selected"><span class="tree-icon">▣</span><span>Funny-business</span><span class="tree-meta">main</span></div>
-      <div class="tree-row muted"><span class="tree-icon">⌄</span><span>src</span></div>
-      <div class="tree-row indent"><span class="file-icon ts">TS</span><span>index.ts</span></div>
-      <div class="tree-row indent"><span class="file-icon ts">TS</span><span>plugin-manager.ts</span></div>
-      <div class="tree-row indent"><span class="file-icon ts">TS</span><span>workspace-registry.ts</span></div>
-      <div class="tree-row muted"><span class="tree-icon">⌄</span><span>docs</span></div>
-      <div class="tree-row indent"><span class="file-icon md">MD</span><span>ARCHITECTURE.md</span></div>
-      <div class="tree-row indent"><span class="file-icon md">MD</span><span>ROADMAP.md</span></div>
-      <div class="tree-row muted"><span class="tree-icon">›</span><span>public</span></div>
-      <div class="nav-label recent-label">RECENT TASKS <button class="tiny-plus" aria-label="New task">＋</button></div>
-      <div id="recent-sessions"><div class="task-row"><span class="task-indicator"></span><span>No sessions yet</span></div></div>
+      <div class="nav-label">YOUR WORK</div>
+      <button class="nav-item active" data-view="workspace"><span class="nav-glyph">▦</span> Overview</button>
+      <button class="nav-item" data-view="activity"><span class="nav-glyph">◷</span> Activity <span class="nav-count">—</span></button>
+      <div class="nav-label recent-label">RECENT CONVERSATIONS <button class="tiny-plus" aria-label="New conversation" title="New conversation">＋</button></div>
+      <div id="recent-sessions"><div class="task-row"><span class="task-indicator"></span><span>No conversations yet</span></div></div>
       <div class="sidebar-bottom">
-        <div class="resource-line"><span>LOCAL RUNTIME</span><span class="online-dot"></span><span class="online-text">Ready</span></div>
-        <div class="resource-meter"><span style="width:34%"></span></div>
-        <div class="resource-foot"><span>Memory</span><span>5.4 / 16 GB</span></div>
+        <div class="resource-line"><span>LOCAL HOST</span><span class="online-dot"></span><span class="online-text">Connected</span></div>
+        <div class="resource-foot"><span>Private workspace</span><span>Local</span></div>
       </div>
     </aside>
 
-    <main class="main-area">
-      <header class="topbar">
-        <div class="breadcrumbs"><span class="crumb-muted">Funny-business</span><span class="slash">/</span><span>Workspace overview</span></div>
-        <div class="topbar-right"><span class="branch-pill">⑂ main</span><span class="sync-state"><i></i> All changes saved</span><button class="icon-button" aria-label="Notifications">♧</button><button class="help-button">Help <span>↗</span></button></div>
+    <aside class="agent-panel" id="agent-panel" aria-label="Conversation">
+      <header class="agent-header">
+        <div class="breadcrumbs"><span class="crumb-muted" id="agent-context-workspace">No workspace selected</span><span class="slash">/</span><strong>New conversation</strong></div>
+        <div class="agent-header-actions"><span class="local-pill"><i></i> Local</span><button class="icon-button" id="agent-collapse" aria-label="Hide context panel" title="Hide context panel">▤</button></div>
       </header>
-
-      <section class="content-scroll">
-        <div class="welcome-row">
-          <div><div class="eyebrow">THURSDAY, NOVEMBER 27</div><h1>Good evening<span class="accent">.</span></h1><p class="subtitle">Your workspace is ready. What are we building today?</p></div>
-          <div class="welcome-actions"><button class="secondary-button" id="open-project">Open project <span>↗</span></button><button class="primary-button" id="start-task">＋ Start a task</button></div>
+      <div class="agent-context" id="agent-context"><span class="context-dot"></span><span>Project context</span><span class="context-sep">·</span><span>Read-only access</span><button aria-label="Change context" title="Change context">⌄</button></div>
+      <div class="agent-body">
+        <div id="agent-messages" class="agent-messages" aria-live="polite"></div>
+        <div class="conversation-empty">
+          <div class="agent-empty-icon">✳</div>
+          <div class="eyebrow">YOUR AI WORKSPACE</div>
+          <h3>What are we working<br>on today?</h3>
+          <p>Start with an idea, ask a question, or give your project a task. Your work stays in this conversation.</p>
+          <div class="suggestion-list">
+            <button class="suggestion" data-prompt="Review the current architecture and suggest improvements"><span>⌕</span><span><strong>Explore this project</strong><small>Understand its structure and architecture</small></span><b>↗</b></button>
+            <button class="suggestion" data-prompt="Plan the next Workspace implementation milestone"><span>⌘</span><span><strong>Plan the next milestone</strong><small>Turn the roadmap into actionable steps</small></span><b>↗</b></button>
+            <button class="suggestion" data-prompt="Explain the current Workspace registry implementation"><span>◉</span><span><strong>Ask about the codebase</strong><small>Get oriented in your project</small></span><b>↗</b></button>
+          </div>
         </div>
-
-        <section class="filesystem-section">
-          <div class="section-heading"><div><h2>Project files</h2><p>Explicitly granted, read-only Workspace access</p></div><div id="filesystem-actions"><button class="secondary-button small" id="grant-files">Grant read-only access</button></div></div>
-          <div class="file-browser" id="file-browser"><p class="file-browser-empty">Select a Workspace to inspect its files. Access is denied until you grant it.</p></div>
-          <pre class="file-preview" id="file-preview" hidden></pre>
-        </section>
-
-        <div class="stats-grid">
-          <article class="stat-card"><div class="stat-top"><span>ACTIVE PROJECT</span><span class="stat-icon purple">▣</span></div><div class="stat-value">Funny-business</div><div class="stat-caption"><span class="status-dot"></span> Connected · local repository</div></article>
-          <article class="stat-card"><div class="stat-top"><span>GIT STATUS</span><span class="stat-icon green">⑂</span></div><div class="stat-value">main <span class="branch-count">↑ 0 ↓ 0</span></div><div class="stat-caption">Working tree clean</div></article>
-          <article class="stat-card"><div class="stat-top"><span>LOCAL MODELS</span><span class="stat-icon blue">◈</span></div><div class="stat-value">Not connected</div><div class="stat-caption">Connect Ollama or llama.cpp</div></article>
-          <article class="stat-card"><div class="stat-top"><span>BACKGROUND TASKS</span><span class="stat-icon amber">◷</span></div><div class="stat-value">1 <span class="branch-count">in progress</span></div><div class="stat-caption">Workspace foundation</div></article>
+      </div>
+      <div class="composer-wrap">
+        <div class="agent-composer">
+          <div class="composer-context"><span class="context-dot"></span><span id="composer-workspace">Choose a workspace to begin</span><button id="open-project" class="context-change">Change</button></div>
+          <textarea id="agent-input" rows="3" placeholder="Message Funny Business..." aria-label="Message Funny Business"></textarea>
+          <div class="composer-bottom">
+            <div class="composer-tools"><button title="More actions" aria-label="More actions">＋</button><button class="mode-pill" type="button" title="Model selection is not connected yet">◈ Auto</button><button class="mode-pill" type="button" title="Tool execution is not connected yet">⌁ Tools</button></div>
+            <div class="composer-send"><span class="composer-hint">Enter to send · Shift + Enter for newline</span><button class="send-button" id="send-prompt" aria-label="Send message" title="Send message">↑</button></div>
+          </div>
         </div>
-
-        <div class="section-heading"><div><h2>Continue working</h2><p>Pick up where you left off</p></div><button class="text-button">View all <span>→</span></button></div>
-        <div class="continue-card">
-          <div class="continue-icon">✳</div><div class="continue-copy"><div class="card-kicker">ACTIVE TASK <span class="live-pill">RUNNING</span></div><h3>Build the Workspace foundation</h3><p>Domain registry, persistence, and the first interface shell.</p><div class="task-progress"><span></span></div></div><div class="continue-meta"><span>Updated just now</span><button class="round-arrow" id="resume-task" aria-label="Resume task">→</button></div>
-        </div>
-
-        <div class="section-heading projects-heading"><div><h2>Projects</h2><p>Your connected workspaces and repositories</p></div><button class="secondary-button small" id="add-project">＋ Add project</button></div>
-        <div class="project-grid">
-          <article class="project-card"><div class="project-card-top"><div class="project-symbol purple-bg">FB</div><span class="more-button">···</span></div><h3>Funny-business</h3><p>Universal local-first AI workspace</p><div class="project-card-foot"><span><i class="tiny-status"></i> Local</span><span>main · TypeScript</span></div></article>
-          <article class="project-card dashed-card" id="create-project"><div class="plus-circle">＋</div><h3>Add a workspace</h3><p>Open a folder or connect a repository</p></article>
-        </div>
-
-        <div class="section-heading activity-heading"><div><h2>Recent activity</h2><p>Latest changes across your workspace</p></div><button class="text-button">Activity log <span>→</span></button></div>
-        <div class="activity-list"><div class="activity-item"><span class="activity-icon green">✓</span><div><strong>Cross-platform CI passed</strong><p>Ubuntu, Windows, and macOS · all checks green</p></div><time>Just now</time></div><div class="activity-item"><span class="activity-icon purple">⌘</span><div><strong>Workspace registry added</strong><p>Canonical paths, Session membership, atomic store</p></div><time>12m ago</time></div><div class="activity-item"><span class="activity-icon blue">↗</span><div><strong>Plugin lifecycle hardened</strong><p>Concurrency control and retryable disposal</p></div><time>28m ago</time></div></div>
-      </section>
-      <footer class="statusbar"><div><span class="status-dot"></span> Runtime ready <span class="status-divider">|</span> Node.js 22</div><div><span>UTF-8</span><span>TypeScript</span><span>Local only</span></div></footer>
-    </main>
-
-    <aside class="agent-panel" id="agent-panel">
-      <div class="agent-header"><div class="agent-title"><span class="agent-spark">✳</span><div><strong>Agent</strong><small>Workspace assistant</small></div></div><button class="icon-button" id="agent-collapse" aria-label="Collapse agent panel">⇥</button></div>
-      <div class="agent-context" id="agent-context"><span class="context-dot"></span><span id="agent-context-workspace">No workspace selected</span><span class="context-sep">·</span><span>main</span><button aria-label="Change context">⌄</button></div>
-      <div class="agent-body"><div id="agent-messages" class="agent-messages" aria-live="polite"></div><div class="agent-empty-icon">✳</div><h3>Let's make something<br>remarkable.</h3><p>Your agent can explore this project, plan changes, write code, and run checks — with your approval.</p><div class="suggestion-list"><button class="suggestion" data-prompt="Review the current architecture and suggest improvements"><span>⌕</span> Review this project</button><button class="suggestion" data-prompt="Plan the next Workspace implementation milestone"><span>⌘</span> Plan the next milestone</button><button class="suggestion" data-prompt="Explain the current Workspace registry implementation"><span>◉</span> Explain this codebase</button></div></div>
-      <div class="agent-composer"><div class="composer-tools"><button title="Attach context">＋</button><span>Ask anything about this project</span><button title="Voice input">⌁</button></div><textarea id="agent-input" rows="3" placeholder="Tell the agent what to build..."></textarea><div class="composer-bottom"><div><button class="mode-pill">◈ Auto</button><button class="mode-pill">⌁ Tools</button></div><button class="send-button" id="send-prompt" aria-label="Send prompt">↑</button></div><div class="composer-note">Agent actions require permission when needed.</div></div>
+        <div class="composer-note">Messages are saved locally. AI execution is not connected yet.</div>
+      </div>
     </aside>
+
+    <main class="main-area" aria-label="Workspace context">
+      <header class="topbar">
+        <div><div class="eyebrow">PROJECT CONTEXT</div><h1>Workspace</h1></div>
+        <button class="primary-button small" id="add-project">＋ Add project</button>
+      </header>
+      <section class="context-scroll">
+        <section class="project-summary">
+          <div class="project-symbol purple-bg">FB</div>
+          <div><h2>Funny-business</h2><p>Local project workspace</p></div>
+        </section>
+        <div class="context-section-heading"><div><h2>Project files</h2><p>Read-only access, only when granted</p></div></div>
+        <div class="filesystem-actions" id="filesystem-actions"><button class="secondary-button small" id="grant-files">Grant read-only access</button></div>
+        <div class="file-browser" id="file-browser"><p class="file-browser-empty">Select a Workspace to inspect its files. Access is denied until you grant it.</p></div>
+        <pre class="file-preview" id="file-preview" hidden></pre>
+        <div class="context-divider"></div>
+        <div class="context-section-heading"><div><h2>Workspaces</h2><p>Your registered local projects</p></div></div>
+        <div class="project-grid" id="project-grid"></div>
+        <div class="context-divider"></div>
+        <div class="context-section-heading"><div><h2>Workspace status</h2><p>Local-first by default</p></div></div>
+        <div class="status-card"><span class="status-dot"></span><div><strong>Local host</strong><p>Workspace data stays on this device</p></div><span class="status-value">Connected</span></div>
+        <div class="status-card muted-status"><span class="status-dot"></span><div><strong>Agent execution</strong><p>Model and runtime integration pending</p></div><span class="status-value">Not connected</span></div>
+      </section>
+      <footer class="statusbar"><div><span class="status-dot"></span> Local workspace <span class="status-divider">|</span> Node.js 22</div><div><span>UTF-8</span><span>Local only</span></div></footer>
+    </main>
   </div>
+
   <dialog class="workspace-dialog" id="workspace-dialog">
     <form id="workspace-form">
       <div class="dialog-head"><div><div class="eyebrow">NEW WORKSPACE</div><h2>Connect a project</h2></div><button type="button" class="icon-button" id="close-workspace-dialog" aria-label="Close">×</button></div>
       <p class="dialog-description">Register an existing local folder. Funny Business will not scan other folders or delete project files when you unregister it.</p>
       <label for="workspace-path">Absolute folder path</label>
-      <input id="workspace-path" name="path" required placeholder="C:\\Projects\\my-app or /home/me/projects/my-app" autocomplete="off">
+      <input id="workspace-path" name="path" required placeholder="C:\Projects\my-app or /home/me/projects/my-app" autocomplete="off">
       <label for="workspace-title">Workspace name <span>(optional)</span></label>
       <input id="workspace-title" name="title" placeholder="My project" autocomplete="off">
       <div class="dialog-actions"><button type="button" class="secondary-button" id="cancel-workspace">Cancel</button><button type="submit" class="primary-button">Add workspace</button></div>
