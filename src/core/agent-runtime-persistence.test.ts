@@ -257,9 +257,10 @@ test("run lifecycle events have increasing durable sequence and can be replayed 
     started.startedEvent,
     finished.terminalEvent,
   ]);
-  assert.deepEqual(await persistence.listMessages("session-1"), [
-    (await persistence.listMessages("session-1"))[0],
-    assistantMessage,
+  const messages = await persistence.listMessages("session-1");
+  assert.deepEqual(messages.map(({ role, content }) => ({ role, content })), [
+    { role: "user", content: "Hello" },
+    { role: "assistant", content: "Hi there" },
   ]);
 });
 
