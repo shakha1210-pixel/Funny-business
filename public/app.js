@@ -9,12 +9,39 @@ let filesystemGrant = null;
 let filesystemPath = "";
 let filesystemCursor = null;
 let sessionEvents = null;
+const sessionDrafts = new Map();
 
 function notify(message) {
   toast.textContent = message;
   toast.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+}
+
+function currentDraftKey() {
+  return selectedWorkspaceId + ":" + (selectedSessionId || "new");
+}
+
+function saveCurrentDraft() {
+  if (!composerInput) return;
+  const key = currentDraftKey();
+  if (composerInput.value) sessionDrafts.set(key, composerInput.value);
+  else sessionDrafts.delete(key);
+}
+
+function restoreCurrentDraft() {
+  if (!composerInput) return;
+  composerInput.value = sessionDrafts.get(currentDraftKey()) || "";
+  resizeComposer();
+  updateComposerState();
+}
+
+function updateComposerState() {
+  const sendButton = document.querySelector("#send-prompt");
+  const draftStatus = document.querySelector("#draft-status");
+  if (!sendButton || !composerInput) return;
+  sendButton.disabled = !composerInput.value.trim();
+  if (draftStatus) draftStatus.textContent = composerInput.value.trim() ? "Draft kept in this session" : "";
 }
 
 document.querySelectorAll("[data-view]").forEach((button) => {
@@ -29,8 +56,8 @@ document.querySelector("#sidebar-toggle").addEventListener("click", () => {
   document.querySelector(".app-shell").classList.toggle("sidebar-hidden");
 });
 document.querySelector("#agent-collapse").addEventListener("click", () => {
-  document.querySelector("#agent-panel").classList.toggle("collapsed");
-  document.querySelector(".app-shell").classList.toggle("agent-hidden");
+  document.querySelector(".main-area").classList.toggle("collapsed");
+  document.querySelector(".app-shell").classList.toggle("context-hidden");
 });
 
 const dialog = document.querySelector("#workspace-dialog");
@@ -62,6 +89,8 @@ function updateWorkspaceContext(workspace) {
   chevron.textContent = "⌄";
   document.querySelector("#workspace-switcher").append(dot, name, chevron);
   document.querySelector("#agent-context-workspace").textContent = workspace?.title || "No workspace selected";
+  const composerWorkspace = document.querySelector("#composer-workspace");
+  if (composerWorkspace) composerWorkspace.textContent = workspace?.title || "Choose a workspace to begin";
 }
 
 function renderWorkspaces() {
@@ -127,17 +156,24 @@ function renderWorkspaces() {
 }
 
 async function selectWorkspace(id) {
+  saveCurrentDraft();
   selectedWorkspaceId = id;
   selectedSessionId = null;
   renderWorkspaces();
   await loadSessions();
   await loadMessages();
+  restoreCurrentDraft();
   await loadFilesystem();
   connectSessionFeed();
 }
 
 function renderSessions() {
   const container = document.querySelector("#recent-sessions");
+  const activeSession = sessions.find((item) => item.id === selectedSessionId);
+  const title = document.querySelector(".breadcrumbs strong");
+  if (title) title.textContent = activeSession?.title || "New conversation";
+  const resumeButton = document.querySelector("#resume-task");
+  if (resumeButton) resumeButton.hidden = !sessions.some((item) => item.status === "active");
   container.replaceChildren();
   const workspace = workspaces.find((item) => item.id === selectedWorkspaceId);
   if (!workspace) {
@@ -159,6 +195,8 @@ function renderSessions() {
     const row = document.createElement("button");
     row.type = "button";
     row.className = "task-row" + (session.id === selectedSessionId ? " active-task" : "");
+    row.setAttribute("aria-current", session.id === selectedSessionId ? "page" : "false");
+    row.title = session.title;
     const indicator = document.createElement("span");
     indicator.className = "task-indicator " + (session.status === "active" ? "running" : "done");
     const title = document.createElement("span");
@@ -168,10 +206,12 @@ function renderSessions() {
     time.textContent = session.status === "archived" ? "archived" : "active";
     row.append(indicator, title, time);
     row.addEventListener("click", () => {
+      saveCurrentDraft();
       selectedSessionId = session.id;
       renderSessions();
-      void loadMessages();
-      notify("Selected session: " + session.title);
+      void loadMessages().then(restoreCurrentDraft);
+      document.querySelector("#agent-input").focus();
+      notify("Opened conversation: " + session.title);
     });
     container.append(row);
   }
@@ -454,6 +494,7 @@ async function previewWorkspaceFile(name, version) {
 }
 
 async function createSession() {
+  saveCurrentDraft();
   const workspace = workspaces.find((item) => item.id === selectedWorkspaceId);
   if (!workspace) {
     notify("Add or select a Workspace first.");
@@ -470,10 +511,13 @@ async function createSession() {
     await loadWorkspaces();
     await loadSessions();
     await loadMessages();
+    restoreCurrentDraft();
     document.querySelector("#agent-input").focus();
     notify("Session created: " + result.session.title);
+    return result.session.id;
   } catch (error) {
     notify(error instanceof Error ? error.message : "Could not create Session");
+    return null;
   }
 }
 
@@ -481,11 +525,12 @@ async function createSession() {
   document.querySelector(selector).addEventListener("click", createSession);
 });
 document.querySelector("#resume-task").addEventListener("click", () => {
+  saveCurrentDraft();
   const latest = sessions.find((item) => item.status === "active");
   if (!latest) return createSession();
   selectedSessionId = latest.id;
   loadSessions();
-  void loadMessages();
+  void loadMessages().then(restoreCurrentDraft);
   document.querySelector("#agent-input").focus();
   notify("Resumed session: " + latest.title);
 });
@@ -503,22 +548,22 @@ document.querySelectorAll("[data-prompt]").forEach((button) => {
   });
 });
 async function loadMessages() {
+  const requestedSessionId = selectedSessionId;
   const container = document.querySelector("#agent-messages");
+  const emptyState = document.querySelector(".conversation-empty");
   const emptyIcon = document.querySelector(".agent-empty-icon");
-  const emptyHeading = document.querySelector(".agent-body > h3");
-  const emptyCopy = document.querySelector(".agent-body > p");
   const suggestions = document.querySelector(".suggestion-list");
   container.replaceChildren();
   messages = [];
   if (!selectedSessionId) {
+    emptyState.hidden = false;
     emptyIcon.hidden = false;
-    emptyHeading.hidden = false;
-    emptyCopy.hidden = false;
     suggestions.hidden = false;
     return;
   }
   try {
-    const result = await api("/api/sessions/" + encodeURIComponent(selectedSessionId) + "/messages");
+    const result = await api("/api/sessions/" + encodeURIComponent(requestedSessionId) + "/messages");
+    if (selectedSessionId !== requestedSessionId) return;
     messages = result.messages;
     for (const message of messages) {
       const bubble = document.createElement("article");
@@ -529,15 +574,17 @@ async function loadMessages() {
       const content = document.createElement("p");
       content.textContent = message.content;
       const time = document.createElement("time");
-      time.textContent = new Date(message.createdAt).toLocaleString();
+      const createdAt = new Date(message.createdAt);
+      time.dateTime = createdAt.toISOString();
+      time.textContent = createdAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      time.title = createdAt.toLocaleString();
+      bubble.setAttribute("aria-label", "Your message at " + createdAt.toLocaleString());
       bubble.append(role, content, time);
       container.append(bubble);
     }
     const hasMessages = messages.length > 0;
-    emptyIcon.hidden = hasMessages;
-    emptyHeading.hidden = hasMessages;
-    emptyCopy.hidden = hasMessages;
-    suggestions.hidden = hasMessages;
+    emptyState.hidden = hasMessages;
+    suggestions.hidden = false;
     container.scrollTop = container.scrollHeight;
   } catch (error) {
     notify(error instanceof Error ? error.message : "Could not load conversation");
@@ -547,30 +594,57 @@ async function loadMessages() {
 document.querySelector("#send-prompt").addEventListener("click", async () => {
   const input = document.querySelector("#agent-input");
   const content = input.value.trim();
-  if (!content) return notify("Write a task first.");
-  if (!selectedSessionId) return notify("Create or select a Session first.");
+  if (!content) return notify("Write a message first.");
   const button = document.querySelector("#send-prompt");
   button.disabled = true;
   try {
+    if (!selectedSessionId) {
+      const createdSessionId = await createSession();
+      if (!createdSessionId) return;
+    }
     await api("/api/sessions/" + encodeURIComponent(selectedSessionId) + "/messages", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ content }),
     });
     input.value = "";
+    resizeComposer();
+    saveCurrentDraft();
+    updateComposerState();
     await loadMessages();
     notify("Message saved to this Session. Agent execution is not connected yet.");
   } catch (error) {
     notify(error instanceof Error ? error.message : "Message could not be saved");
   } finally {
-    button.disabled = false;
+    updateComposerState();
   }
 });
-document.querySelector("#agent-input").addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && !event.shiftKey) {
+const composerInput = document.querySelector("#agent-input");
+function resizeComposer() {
+  composerInput.style.height = "auto";
+  composerInput.style.height = Math.min(composerInput.scrollHeight, 220) + "px";
+}
+composerInput.addEventListener("input", () => {
+  resizeComposer();
+  saveCurrentDraft();
+  updateComposerState();
+});
+composerInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
     event.preventDefault();
     document.querySelector("#send-prompt").click();
   }
+});
+
+document.addEventListener("keydown", (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    void createSession();
+  }
+});
+
+document.querySelectorAll(".tiny-plus").forEach((button) => {
+  button.addEventListener("click", () => void createSession());
 });
 
 window.addEventListener("pagehide", () => sessionEvents?.close());
@@ -578,3 +652,5 @@ loadWorkspaces();
 fetch("/api/health").then((response) => response.json()).then((health) => {
   if (health.status !== "ok") notify("Local UI health check failed.");
 }).catch(() => notify("Local UI health check unavailable."));
+
+updateComposerState();
