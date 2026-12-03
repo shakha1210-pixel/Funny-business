@@ -186,8 +186,9 @@ test("worker RPC applies a bounded pending-request limit", async (t) => {
 test("forced worker termination rejects outstanding work and marks the client unavailable", async (t) => {
   const { worker } = await createWorker(t);
   const pending = worker.getRun("missing-run");
+  const rejection = assert.rejects(pending, /terminated|exited unexpectedly/);
   await worker.terminate();
-  await assert.rejects(pending, /terminated|exited unexpectedly/);
+  await rejection;
   assert.equal(worker.state, "failed");
   await assert.rejects(worker.getRun("later"), /terminated|exited unexpectedly/);
 });
