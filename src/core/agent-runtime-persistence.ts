@@ -12,6 +12,7 @@ import type {
 export interface AgentOperationReceipt {
   readonly operationId: string;
   readonly operationKind: "agent.run.submit";
+  /** Host-computed fingerprint of the canonical submission payload. */
   readonly payloadHash: string;
   readonly runId: string;
   readonly userMessageId: string;
@@ -22,6 +23,7 @@ export interface AgentOperationReceipt {
 
 export interface AcceptAgentRunInput {
   readonly operationId: string;
+  /** Host-computed fingerprint; the adapter persists and compares it on retries. */
   readonly payloadHash: string;
   readonly userMessage: AgentMessage;
   readonly run: AgentRun;
@@ -71,7 +73,7 @@ export interface FinishedAgentRun {
  * - startRun commits the running state + started event;
  * - finishRun commits terminal state + optional assistant message + terminal event.
  *
- * The adapter owns durable event sequence allocation. It must not publish events itself.
+ * The adapter owns a globally monotonic durable event sequence across runs. It must not publish events itself.
  * The host publishes only the records returned after a successful commit.
  */
 export interface AgentRuntimePersistence {
