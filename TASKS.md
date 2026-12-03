@@ -29,14 +29,15 @@ The Workspace, Session, browser host, read-only filesystem, and user-message cap
 
 ## Active Workspace product milestone
 
-**Status:** Phase 0 source-level baseline audit recorded in `WORKSPACE_AUDIT.md` against main revision `46806ad7b6797882afac83b4280992b0420fd238`. This is repository inspection only; runtime/browser validation remains outstanding. No UI redesign or implementation behavior change is authorized until the evidence gates are met.
+**Status:** Phase 0 source-level baseline audit recorded in `WORKSPACE_AUDIT.md` against main revision `46806ad7b6797882afac83b4280992b0420fd238`. Runtime/browser validation remains outstanding. The initial UI information-architecture decision is now accepted: Conversation-first; implementation and detailed validation remain pending.
 
 1. [x] Establish the source-level repository baseline and map major visible surfaces to frontend wiring, host APIs, domain services, persistence, and tests.
 2. [ ] Run build, typecheck, and full tests on the current main revision; record exact CI/local evidence.
 3. [ ] Launch the app and verify Workspace → Session → user message → restart/recovery in a real browser.
 4. [ ] Complete the control-by-control runtime inventory, including placeholder/static states, keyboard/accessibility, and responsive behavior.
 5. [ ] Begin reference-product workflow audit after the Funny-business baseline is runtime-verified.
-6. [ ] Publish a prioritized requirements/gap matrix before proposing layout or navigation changes.
+6. [x] Accept Conversation-first as the initial launch screen and record the shell regions, context rules, and progressive-disclosure principles in ARCHITECTURE.md and WORKSPACE_REQUIREMENTS.md.
+7. [ ] Validate the Conversation-first information architecture against real workflows, then produce screen wireframes and a prioritized requirements/gap matrix before UI implementation.
 
 ### Workspace milestone acceptance rules
 
