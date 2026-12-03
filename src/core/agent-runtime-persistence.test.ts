@@ -27,6 +27,7 @@ class MemoryAgentRuntimePersistence implements AgentRuntimePersistence {
   readonly #messages = new Map<string, AgentMessage>();
   readonly #receipts = new Map<string, AgentOperationReceipt>();
   readonly #events = new Map<string, AgentRunEvent[]>();
+  #nextEventSequence = 1;
 
   async acceptRun(input: AcceptAgentRunInput): Promise<AcceptedAgentRun> {
     const prior = this.#receipts.get(input.operationId);
@@ -54,13 +55,14 @@ class MemoryAgentRuntimePersistence implements AgentRuntimePersistence {
     }
 
     const queuedEvent: AgentRunEvent<{ readonly messageId: string }> = {
-      id: input.run.id + ":1",
+      id: "event:" + this.#nextEventSequence,
       runId: input.run.id,
-      sequence: 1,
+      sequence: this.#nextEventSequence,
       occurredAt: input.run.createdAt,
       type: "queued",
       payload: { messageId: input.userMessage.id },
     };
+    this.#nextEventSequence += 1;
     const receipt: AgentOperationReceipt = {
       operationId: input.operationId,
       operationKind: "agent.run.submit",
@@ -89,12 +91,13 @@ class MemoryAgentRuntimePersistence implements AgentRuntimePersistence {
     const events = this.#events.get(input.runId);
     if (!events) throw new Error("AgentRun event history not found");
     const startedEvent: AgentRunEvent = {
-      id: input.runId + ":" + (events.length + 1),
+      id: "event:" + this.#nextEventSequence,
       runId: input.runId,
-      sequence: events.length + 1,
+      sequence: this.#nextEventSequence,
       occurredAt: input.startedAt,
       type: "started",
     };
+    this.#nextEventSequence += 1;
     this.#runs.set(input.runId, copy(run));
     events.push(copy(startedEvent));
     return copy({ run, startedEvent });
@@ -117,13 +120,14 @@ class MemoryAgentRuntimePersistence implements AgentRuntimePersistence {
     const events = this.#events.get(input.runId);
     if (!events) throw new Error("AgentRun event history not found");
     const terminalEvent: AgentRunEvent = {
-      id: input.runId + ":" + (events.length + 1),
+      id: "event:" + this.#nextEventSequence,
       runId: input.runId,
-      sequence: events.length + 1,
+      sequence: this.#nextEventSequence,
       occurredAt: input.finishedAt,
       type: input.status,
       ...(input.failure === undefined ? {} : { payload: input.failure }),
     };
+    this.#nextEventSequence += 1;
     if (input.assistantMessage) this.#messages.set(input.assistantMessage.id, copy(input.assistantMessage));
     this.#runs.set(input.runId, copy(run));
     events.push(copy(terminalEvent));
