@@ -250,13 +250,15 @@ No binding has been selected. pnpm-lock.yaml (pnpm 10.0.0) and Rust Cargo.lock p
 Plugins declare stable ID, version, dependencies, services/events, requested permissions, and setup/teardown hooks. Plugins cannot grant themselves permissions.
 
 ### Current host-owned lifecycle implementation
-- `PluginManager` serializes mount, unmount, and shutdown operations.
-- A plugin may depend only on plugins that are already mounted; active dependents prevent dependency removal.
-- Setup-time service registrations are rolled back in reverse order when setup fails. A plugin-specific disposer is only available after setup resolves successfully and returns it.
-- After successful mount, cleanup runs in reverse registration order. Successful cleanup steps are removed; failed steps remain attached to the mounted plugin so a later unmount/shutdown can retry them.
-- Shutdown attempts independent dependency branches even when one branch is blocked by a failed disposer. It reports a dependency cycle only when the remaining unattempted graph actually contains one; an acyclic remainder may instead be blocked by an earlier cleanup failure.
+- `PluginManager` serializes mount, unmount, explicit pending-cleanup retry, and shutdown operations.
+- A plugin may depend only on plugins that are already mounted; active mounted or pending-cleanup dependents prevent dependency removal.
+- Setup-time service registrations self-register cleanup. `PluginContext.defer()` registers cleanup immediately after a resource is acquired; both APIs are setup-scoped. Retained contexts cannot register services or deferred cleanup after setup settles, and a service disposer cannot be registered a second time through `defer()`.
+- If setup fails, cleanup runs in reverse registration order. Successful steps are removed; failed steps remain in a manager-owned pending-cleanup record with the original setup error, latest cleanup error, and declared dependencies.
+- Pending-cleanup records are not mounted plugins. They reserve their plugin IDs and pin declared dependencies until cleanup succeeds. `retryPendingCleanup(pluginId)` retries one record; `listPendingCleanup()` returns immutable diagnostic snapshots without exposing callbacks.
+- After successful setup, the setup-returned disposer is registered last, so normal reverse-order teardown runs it before earlier deferred/service cleanup steps. Failed mounted-plugin cleanup remains attached to the mounted plugin for later retry.
+- Shutdown treats mounted plugins and pending-cleanup records as dependency-graph nodes, cleans dependents before dependencies, continues independent branches, and distinguishes blocked acyclic graphs from actual cycles.
 
-### Accepted design direction: retryable setup cleanup (issue #18; not implemented)
+### Retryable setup cleanup (issue #18; implemented and cross-platform CI verified)
 - Add a setup-scoped `PluginContext.defer(disposer)` registrar. A plugin calls it immediately after acquiring a resource and before the next fallible or awaited setup operation. The registrar is valid only while that plugin's `setup()` call is active; calls through a retained context after setup settles are rejected.
 - `services.provide()` remains self-registering. Its returned disposer must not be passed to `defer()` again.
 - Preserve the existing setup-return disposer contract. On successful setup, that returned disposer is the final cleanup registration; normal reverse-order teardown therefore runs it before earlier `defer()` registrations.
@@ -265,8 +267,7 @@ Plugins declare stable ID, version, dependencies, services/events, requested per
 - Provide explicit `retryPendingCleanup(pluginId)` in addition to shutdown retry. Provide `listPendingCleanup()` diagnostics exposing plugin ID, dependencies, and latest cleanup error without conflating pending records with mounted plugins.
 - Shutdown treats pending-cleanup records as dependency-graph nodes alongside mounted plugins: clean a dependent's pending resources before its dependencies, continue independent branches, retain failures for later retry, and distinguish blocked acyclic branches from real cycles.
 - **Compatibility decision:** the repository is currently `private: true`, version `0.1.0`, and does not publish a stable external plugin SDK. Adding `defer()` is therefore an additive change to the in-repository host/plugin contract; no package version bump or migration is required for this implementation. Preserve the existing `setup(context)` and setup-return disposer behavior. Before publishing an external plugin SDK, define and document its API versioning/compatibility policy; this internal decision does not promise compatibility for a future public SDK.
-- This is design acceptance, not implementation approval; issue #18 owns implementation and tests.
-- The current service-registry disposer is synchronous map deletion, so its failure is not a realistic public-API regression path today. Do not fabricate a failure test until a genuinely fallible setup-time cleanup can be registered through the new API.
+- Implementation and failure-injection tests are committed on `feat/retryable-plugin-setup-cleanup`. GitHub Actions run 47141405777 passed Node 22 typecheck, full tests, benchmark smoke checks, and build on Ubuntu, Windows, and macOS (code head `0ee264a2fb7451d56be47cc16f98430c94f3f87e`). PR #17 was subsequently merged into `main` (merge commit `99aa21af798ed92899551f3884f7b6ea28920a2d`). PR #19 now targets `main`; its five-file diff contains only the retryable setup-cleanup feature. Documentation follow-up CI run 47141705619 is still queued; keep PR #19 draft until the latest-head checks finish and the final review is complete.
 
 Potential categories: model provider, agent tool, gateway, workspace provider, notebook provider, UI extension, skill pack, storage provider. Plugin isolation and manifest compatibility are not implemented yet. A plugin process is not automatically a sandbox.
 
