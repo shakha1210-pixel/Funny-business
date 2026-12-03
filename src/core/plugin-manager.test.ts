@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createServiceKey } from "./plugin.js";
+import { createServiceKey, type PluginContext } from "./plugin.js";
 import { PluginManager } from "./plugin-manager.js";
 
 test("mounts plugins and exposes typed services", async () => {
@@ -200,3 +200,235 @@ test("shutdown reports blocked dependencies without misdiagnosing a cycle", asyn
   assert.equal(dependentDisposeAttempts, 2);
 });
 
+
+
+test("rolls back deferred setup resources in reverse registration order", async () => {
+  const manager = new PluginManager();
+  const calls: string[] = [];
+
+  await assert.rejects(
+    manager.mount({
+      id: "deferred-rollback",
+      version: "1.0.0",
+      setup(context) {
+        context.defer(() => { calls.push("first"); });
+        context.defer(() => { calls.push("second"); });
+        throw new Error("setup interrupted");
+      },
+    }),
+    /setup interrupted/,
+  );
+
+  assert.deepEqual(calls, ["second", "first"]);
+  assert.equal(manager.list().length, 0);
+  assert.deepEqual(manager.listPendingCleanup(), []);
+});
+
+test("retains only failed setup cleanup steps and retries them", async () => {
+  const manager = new PluginManager();
+  const calls: string[] = [];
+  let secondAttempts = 0;
+
+  await assert.rejects(
+    manager.mount({
+      id: "retry-rollback",
+      version: "1.0.0",
+      setup(context) {
+        context.defer(() => { calls.push("first"); });
+        context.defer(() => {
+          calls.push("second");
+          secondAttempts += 1;
+          if (secondAttempts === 1) throw new Error("second cleanup failed");
+        });
+        throw new Error("setup failed");
+      },
+    }),
+    /setup and rollback failed/,
+  );
+
+  assert.deepEqual(calls, ["second", "first"]);
+  assert.equal(manager.list().length, 0);
+  assert.deepEqual(manager.listPendingCleanup().map((item) => item.id), ["retry-rollback"]);
+  assert.match(manager.listPendingCleanup()[0]!.setupError, /setup failed/);
+  assert.match(manager.listPendingCleanup()[0]!.latestCleanupError, /second cleanup failed/);
+
+  await manager.retryPendingCleanup("retry-rollback");
+  assert.deepEqual(calls, ["second", "first", "second"]);
+  assert.deepEqual(manager.listPendingCleanup(), []);
+
+  await manager.mount({
+    id: "retry-rollback",
+    version: "1.0.0",
+    setup: () => undefined,
+  });
+  await manager.shutdown();
+});
+
+test("closes deferred registration when setup settles", async () => {
+  const manager = new PluginManager();
+  let retainedContext: PluginContext | undefined;
+
+  await manager.mount({
+    id: "closed-context",
+    version: "1.0.0",
+    setup(context) {
+      retainedContext = context;
+    },
+  });
+
+  assert.throws(
+    () => retainedContext!.defer(() => undefined),
+    /registration is no longer active/,
+  );
+  assert.throws(
+    () => retainedContext!.services.provide(createServiceKey("late-service"), "late"),
+    /context is no longer active/,
+  );
+  await manager.shutdown();
+});
+
+test("setup-returned disposer runs before deferred cleanup", async () => {
+  const manager = new PluginManager();
+  const calls: string[] = [];
+
+  await manager.mount({
+    id: "cleanup-order",
+    version: "1.0.0",
+    setup(context) {
+      context.defer(() => { calls.push("first"); });
+      context.defer(() => { calls.push("second"); });
+      return () => { calls.push("returned"); };
+    },
+  });
+
+  await manager.shutdown();
+  assert.deepEqual(calls, ["returned", "second", "first"]);
+});
+
+test("pending cleanup reserves its id and pins declared dependencies", async () => {
+  const manager = new PluginManager();
+  await manager.mount({ id: "pinned-base", version: "1.0.0", setup: () => undefined });
+  let cleanupAttempts = 0;
+
+  await assert.rejects(
+    manager.mount({
+      id: "pending-dependent",
+      version: "1.0.0",
+      dependencies: ["pinned-base"],
+      setup(context) {
+        context.defer(() => {
+          cleanupAttempts += 1;
+          if (cleanupAttempts === 1) throw new Error("retry me");
+        });
+        throw new Error("setup failed");
+      },
+    }),
+    /setup and rollback failed/,
+  );
+
+  assert.deepEqual(manager.list().map((plugin) => plugin.id), ["pinned-base"]);
+  await assert.rejects(
+    manager.mount({ id: "pending-dependent", version: "1.0.0", setup: () => undefined }),
+    /pending cleanup/,
+  );
+  await assert.rejects(manager.unmount("pinned-base"), /active dependents/);
+
+  await manager.retryPendingCleanup("pending-dependent");
+  await manager.unmount("pinned-base");
+  assert.equal(cleanupAttempts, 2);
+  assert.deepEqual(manager.listPendingCleanup(), []);
+});
+
+test("shutdown retries pending setup cleanup before dependencies and continues independent branches", async () => {
+  const manager = new PluginManager();
+  await manager.mount({ id: "shutdown-base", version: "1.0.0", setup: () => undefined });
+  let pendingCleanupAttempts = 0;
+  let independentDisposed = false;
+
+  await assert.rejects(
+    manager.mount({
+      id: "shutdown-pending",
+      version: "1.0.0",
+      dependencies: ["shutdown-base"],
+      setup(context) {
+        context.defer(() => {
+          pendingCleanupAttempts += 1;
+          if (pendingCleanupAttempts <= 2) throw new Error("cleanup still failing");
+        });
+        throw new Error("setup failed");
+      },
+    }),
+    /setup and rollback failed/,
+  );
+  await manager.mount({
+    id: "shutdown-independent",
+    version: "1.0.0",
+    setup() {
+      return () => { independentDisposed = true; };
+    },
+  });
+
+  await assert.rejects(manager.shutdown(), /failed to stop/);
+  assert.equal(independentDisposed, true);
+  assert.deepEqual(manager.list().map((plugin) => plugin.id), ["shutdown-base"]);
+  assert.deepEqual(manager.listPendingCleanup().map((item) => item.id), ["shutdown-pending"]);
+
+  await manager.shutdown();
+  assert.equal(pendingCleanupAttempts, 3);
+  assert.equal(manager.list().length, 0);
+  assert.deepEqual(manager.listPendingCleanup(), []);
+});
+
+
+test("does not allow a service disposer to be registered twice through defer", async () => {
+  const manager = new PluginManager();
+  const service = createServiceKey<string>("single-registration");
+
+  await assert.rejects(
+    manager.mount({
+      id: "duplicate-service-cleanup",
+      version: "1.0.0",
+      setup(context) {
+        const dispose = context.services.provide(service, "temporary");
+        context.defer(dispose);
+      },
+    }),
+    /registered automatically/,
+  );
+
+  await manager.mount({
+    id: "service-after-rollback",
+    version: "1.0.0",
+    setup(context) {
+      context.services.provide(service, "recovered");
+    },
+  });
+  await manager.shutdown();
+});
+
+
+test("keeps deferred registration active until asynchronous setup settles", async () => {
+  const manager = new PluginManager();
+  const calls: string[] = [];
+  let signalStarted!: () => void;
+  let releaseSetup!: () => void;
+  const started = new Promise<void>((resolve) => { signalStarted = resolve; });
+  const gate = new Promise<void>((resolve) => { releaseSetup = resolve; });
+
+  const mounting = manager.mount({
+    id: "async-deferred-setup",
+    version: "1.0.0",
+    async setup(context) {
+      context.defer(() => { calls.push("cleanup"); });
+      signalStarted();
+      await gate;
+      throw new Error("async setup failed");
+    },
+  });
+
+  await started;
+  releaseSetup();
+  await assert.rejects(mounting, /async setup failed/);
+  assert.deepEqual(calls, ["cleanup"]);
+  assert.deepEqual(manager.listPendingCleanup(), []);
+});
