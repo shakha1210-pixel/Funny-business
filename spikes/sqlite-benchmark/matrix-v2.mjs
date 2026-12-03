@@ -6,6 +6,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { basename, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
 
 function option(name, fallback) {
   const prefix = `--${name}=`;
@@ -40,11 +41,11 @@ const manifest = {
   configuration: { repeats, iterations, warmup, seed, syncModes, timeoutMs },
   artifacts: [],
 };
-const script = new URL("./node-v2.mjs", import.meta.url);
+const script = fileURLToPath(new URL("./node-v2.mjs", import.meta.url));
 for (const synchronous of syncModes) {
   for (let repetition = 1; repetition <= repeats; repetition += 1) {
     const args = [
-      script.pathname,
+      script,
       `--iterations=${iterations}`,
       `--warmup=${warmup}`,
       `--seed=${seed}`,
