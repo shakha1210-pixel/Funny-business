@@ -24,7 +24,7 @@ The Workspace should:
 - remain useful when optional providers, tools, or integrations are unavailable;
 - provide predictable, accessible interactions across supported platforms.
 
-The product form factor, navigation model, panel arrangement, and desktop/web delivery order remain open until the audit and workflow evidence justify decisions.
+The initial home-screen decision is accepted: **Conversation-first**. On launch, show a new-conversation surface with a persistent composer rather than a dashboard or automatically reopening the last Session. This is a starting-screen decision only; it does not assert that model execution is available. The detailed shell regions and behavior are specified below. Desktop/web delivery order, final dimensions, and implementation technology remain open until workflow and platform evidence justify them.
 
 ## 3. Non-negotiable product principles
 
@@ -87,6 +87,17 @@ The following are capability areas to investigate and specify, not a commitment 
 - Do not allow extensions or agents to bypass host-owned security controls.
 
 ### 4.7 Navigation, layout, and interaction
+
+**Accepted initial information architecture — Conversation-first (2026-12-03):**
+- **Left navigation:** New Conversation; Projects/Workspaces with nested Sessions; Activity; Extensions; Automations; Settings.
+- **Central work surface:** active conversation, messages, outputs, and a useful empty state with context-aware suggestions.
+- **Bottom composer:** message entry, attachments/actions, model/provider selection when available, execution mode when implemented, and send/cancel controls.
+- **Contextual right panel:** Files, Git/diffs, run details, tool activity, approvals, and diagnostics; hidden/collapsed when irrelevant.
+- Selecting a Project sets conversational context but never grants filesystem or execution permissions. Selecting a Session restores that Session. New conversations must have an explicit Workspace association or explicit unscoped state.
+- Keep global navigation stable and expose advanced tools progressively through contextual panels and command access. Do not scatter duplicate controls across unrelated surfaces.
+- On narrow viewports, navigation and contextual panels may collapse, but context, keyboard access, focus restoration, and discoverability must remain intact.
+- This decision does not settle desktop/web delivery order, exact panel dimensions, styling, or implementation technology. Validate the structure against real workflows before implementation.
+
 - Information architecture based on validated user workflows.
 - Search/command access for frequent actions where it improves discoverability.
 - Flexible panels only where they improve real workflows and can be persisted safely.
