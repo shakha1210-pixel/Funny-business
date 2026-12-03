@@ -80,7 +80,8 @@ The Workspace, Session, browser host, read-only filesystem, and user-message cap
 - [x] Fix shutdown's false dependency-cycle diagnosis for an acyclic graph blocked by failed cleanup (PR #17).
 - [x] Split the non-reproducible setup-rollback cleanup concern into a separate API/design issue (#18); do not fabricate a test against the current synchronous service-registry disposer.
 - [ ] Complete review and merge PR #17; issue #16 closes on merge.
-- [x] Accept the setup-cleanup design direction in ARCHITECTURE.md: setup-scoped `PluginContext.defer()`, manager-owned pending cleanup records, plugin-ID reservation and dependency pinning, explicit retry plus shutdown retry, and separate diagnostics (#18). Design only; implementation remains blocked on compatibility review.
+- [x] Accept the setup-cleanup design direction and compatibility decision in ARCHITECTURE.md: `defer()` is additive to the private 0.1.0 in-repository contract; preserve setup-return behavior and define public SDK versioning before publication (#18).
+- [ ] Implement the accepted setup-cleanup design with pending records, dependency pinning, explicit/shutdown retry, diagnostics, and failure-injection tests (#18).
 
 ## Verification ledger
 
