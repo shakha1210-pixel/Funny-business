@@ -4,7 +4,7 @@ This is the single living task ledger. Keep it adjacent to the root README. Upda
 
 ## Current checkpoint
 
-**Active milestone:** SQLite benchmark v2 methodology, representative workload validation, and persistence decision.
+**Active milestone:** Agent Runtime transactional persistence adapter contract. SQLite is the accepted target architecture (ADR-0001); binding selection and production rollout remain gated.
 
 The Workspace, Session, browser host, read-only filesystem, and user-message capture vertical slices exist. A real model provider, assistant messages, tool execution, and resumable agent runs do not exist yet.
 
@@ -16,13 +16,14 @@ The Workspace, Session, browser host, read-only filesystem, and user-message cap
 4. [x] Run the initial SQLite FULL-sync benchmark matrix on Ubuntu, Windows, and macOS (run 45915331479); preserve its results as provisional historical evidence.
 5. [x] Fix benchmark summarization to group by OS + synchronous mode + adapter/mode (PR #6); add FULL/NORMAL regression coverage.
 6. [x] Rerun the corrected FULL/NORMAL benchmark on all three OSes and inspect all 90 JSON samples plus per-OS summary.md artifacts (runs 45971533752 and 46024330392).
-7. [ ] Define and execute SQLite benchmark v2 before any persistence decision. The methodology/acceptance criteria were reviewed and merged in PR #10 (`1bec51cc0ec7cb8c2b9a0260c0420c138c64b664`); next implement the workload harness, run the CI matrix, validate on representative local devices, and only then evaluate package, license, crash-recovery, and cross-platform evidence.
+7. [x] Define and execute SQLite benchmark v2 methodology and hosted CI validation; retain physical-device, packaging, migration, and durability gates before selecting a production binding or rolling out storage.
 8. [x] Specify AgentRun/message/event schema, provider contract, state machine, and restart-interruption policy in the pure domain contract.
-9. [ ] Implement host-owned run coordinator with deterministic test provider, cancellation, durable events, and restart reconciliation (blocked on a production transaction boundary).
-10. [ ] Add assistant/tool message persistence and API/feed/UI projections.
-11. [ ] Add real local model adapter only after host/provider boundary and safety contracts pass.
-12. [ ] Add hosted provider through host-owned credentials and explicit network policy.
-13. [ ] Only then expand tool execution, permission approvals, and OS sandbox integration.
+9. [ ] Define a binding-neutral transactional persistence adapter and reusable contract tests (current implementation slice).
+10. [ ] Implement the SQLite adapter behind a host-owned worker boundary; keep JSON as the active prototype until migration/rollback gates pass.
+11. [ ] Implement the host-owned run coordinator with idempotent acceptance, bounded scheduling, cancellation, durable events, and restart reconciliation.
+12. [ ] Add assistant/tool message persistence projections and host API/feed/Composer integration.
+13. [ ] Add real local/hosted model providers only after provider boundary, credentials, network policy, and explicit data-egress consent pass review.
+14. [ ] Only then expand tool execution, permission approvals, and OS sandbox integration.
 
 
 ## Current benchmark v2 checkpoint
