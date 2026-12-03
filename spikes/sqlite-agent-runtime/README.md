@@ -11,7 +11,7 @@ This is an **experimental implementation proof**, not the production persistence
 - A repeated operation ID with the same payload hash returns the original receipt; a different payload hash is rejected.
 - Event sequence is global and durable across runs through SQLite's `AUTOINCREMENT` sequence.
 - Run start and terminal completion/failure are persisted with their corresponding event in one transaction.
-- The host client bounds in-flight RPC requests and rejects new work when the configured limit is reached.
+- The host client bounds all admitted in-flight RPC requests, including calls waiting for worker startup, and rejects new work when the configured limit is reached.
 - A worker restart can recover a committed operation by reading the original receipt.
 
 ## Run
