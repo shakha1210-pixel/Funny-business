@@ -143,6 +143,29 @@ export class PluginManager {
     return this.#exclusive(() => this.#shutdown());
   }
 
+  #hasDependencyCycle(plugins: readonly MountedPlugin[]): boolean {
+    const pluginIds = new Set(plugins.map((plugin) => plugin.id));
+    const visiting = new Set<string>();
+    const visited = new Set<string>();
+    const byId = new Map(plugins.map((plugin) => [plugin.id, plugin]));
+
+    const visit = (pluginId: string): boolean => {
+      if (visiting.has(pluginId)) return true;
+      if (visited.has(pluginId)) return false;
+
+      visiting.add(pluginId);
+      const plugin = byId.get(pluginId);
+      for (const dependency of plugin?.dependencies ?? []) {
+        if (pluginIds.has(dependency) && visit(dependency)) return true;
+      }
+      visiting.delete(pluginId);
+      visited.add(pluginId);
+      return false;
+    };
+
+    return plugins.some((plugin) => visit(plugin.id));
+  }
+
   async #shutdown(): Promise<void> {
     this.#shuttingDown = true;
     const errors: unknown[] = [];
@@ -157,9 +180,11 @@ export class PluginManager {
       );
       if (!leaf) {
         const remaining = plugins.filter((plugin) => !attempted.has(plugin.id));
-        if (remaining.length) {
-          throw new Error("Plugin dependency cycle detected during shutdown");
+        if (this.#hasDependencyCycle(remaining)) {
+          errors.push(new Error("Plugin dependency cycle detected during shutdown"));
         }
+        // A remaining acyclic graph can be blocked by a plugin whose cleanup
+        // already failed. Keep those plugins mounted for a later retry.
         break;
       }
 
