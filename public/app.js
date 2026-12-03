@@ -9,12 +9,39 @@ let filesystemGrant = null;
 let filesystemPath = "";
 let filesystemCursor = null;
 let sessionEvents = null;
+const sessionDrafts = new Map();
 
 function notify(message) {
   toast.textContent = message;
   toast.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+}
+
+function currentDraftKey() {
+  return selectedWorkspaceId + ":" + (selectedSessionId || "new");
+}
+
+function saveCurrentDraft() {
+  if (!composerInput) return;
+  const key = currentDraftKey();
+  if (composerInput.value) sessionDrafts.set(key, composerInput.value);
+  else sessionDrafts.delete(key);
+}
+
+function restoreCurrentDraft() {
+  if (!composerInput) return;
+  composerInput.value = sessionDrafts.get(currentDraftKey()) || "";
+  resizeComposer();
+  updateComposerState();
+}
+
+function updateComposerState() {
+  const sendButton = document.querySelector("#send-prompt");
+  const draftStatus = document.querySelector("#draft-status");
+  if (!sendButton || !composerInput) return;
+  sendButton.disabled = !composerInput.value.trim();
+  if (draftStatus) draftStatus.textContent = composerInput.value.trim() ? "Draft kept in this session" : "";
 }
 
 document.querySelectorAll("[data-view]").forEach((button) => {
@@ -129,11 +156,13 @@ function renderWorkspaces() {
 }
 
 async function selectWorkspace(id) {
+  saveCurrentDraft();
   selectedWorkspaceId = id;
   selectedSessionId = null;
   renderWorkspaces();
   await loadSessions();
   await loadMessages();
+  restoreCurrentDraft();
   await loadFilesystem();
   connectSessionFeed();
 }
@@ -177,9 +206,10 @@ function renderSessions() {
     time.textContent = session.status === "archived" ? "archived" : "active";
     row.append(indicator, title, time);
     row.addEventListener("click", () => {
+      saveCurrentDraft();
       selectedSessionId = session.id;
       renderSessions();
-      void loadMessages();
+      void loadMessages().then(restoreCurrentDraft);
       document.querySelector("#agent-input").focus();
       notify("Opened conversation: " + session.title);
     });
@@ -464,6 +494,7 @@ async function previewWorkspaceFile(name, version) {
 }
 
 async function createSession() {
+  saveCurrentDraft();
   const workspace = workspaces.find((item) => item.id === selectedWorkspaceId);
   if (!workspace) {
     notify("Add or select a Workspace first.");
@@ -480,6 +511,7 @@ async function createSession() {
     await loadWorkspaces();
     await loadSessions();
     await loadMessages();
+    restoreCurrentDraft();
     document.querySelector("#agent-input").focus();
     notify("Session created: " + result.session.title);
     return result.session.id;
@@ -575,6 +607,8 @@ document.querySelector("#send-prompt").addEventListener("click", async () => {
       body: JSON.stringify({ content }),
     });
     input.value = "";
+    saveCurrentDraft();
+    updateComposerState();
     await loadMessages();
     notify("Message saved to this Session. Agent execution is not connected yet.");
   } catch (error) {
@@ -588,7 +622,11 @@ function resizeComposer() {
   composerInput.style.height = "auto";
   composerInput.style.height = Math.min(composerInput.scrollHeight, 220) + "px";
 }
-composerInput.addEventListener("input", resizeComposer);
+composerInput.addEventListener("input", () => {
+  resizeComposer();
+  saveCurrentDraft();
+  updateComposerState();
+});
 composerInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
     event.preventDefault();
@@ -612,3 +650,5 @@ loadWorkspaces();
 fetch("/api/health").then((response) => response.json()).then((health) => {
   if (health.status !== "ok") notify("Local UI health check failed.");
 }).catch(() => notify("Local UI health check unavailable."));
+
+updateComposerState();
