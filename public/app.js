@@ -140,6 +140,11 @@ async function selectWorkspace(id) {
 
 function renderSessions() {
   const container = document.querySelector("#recent-sessions");
+  const activeSession = sessions.find((item) => item.id === selectedSessionId);
+  const title = document.querySelector(".breadcrumbs strong");
+  if (title) title.textContent = activeSession?.title || "New conversation";
+  const resumeButton = document.querySelector("#resume-task");
+  if (resumeButton) resumeButton.hidden = !sessions.some((item) => item.status === "active");
   container.replaceChildren();
   const workspace = workspaces.find((item) => item.id === selectedWorkspaceId);
   if (!workspace) {
@@ -161,6 +166,8 @@ function renderSessions() {
     const row = document.createElement("button");
     row.type = "button";
     row.className = "task-row" + (session.id === selectedSessionId ? " active-task" : "");
+    row.setAttribute("aria-current", session.id === selectedSessionId ? "page" : "false");
+    row.title = session.title;
     const indicator = document.createElement("span");
     indicator.className = "task-indicator " + (session.status === "active" ? "running" : "done");
     const title = document.createElement("span");
@@ -173,7 +180,8 @@ function renderSessions() {
       selectedSessionId = session.id;
       renderSessions();
       void loadMessages();
-      notify("Selected session: " + session.title);
+      document.querySelector("#agent-input").focus();
+      notify("Opened conversation: " + session.title);
     });
     container.append(row);
   }
@@ -505,6 +513,7 @@ document.querySelectorAll("[data-prompt]").forEach((button) => {
   });
 });
 async function loadMessages() {
+  const requestedSessionId = selectedSessionId;
   const container = document.querySelector("#agent-messages");
   const emptyState = document.querySelector(".conversation-empty");
   const emptyIcon = document.querySelector(".agent-empty-icon");
@@ -518,7 +527,8 @@ async function loadMessages() {
     return;
   }
   try {
-    const result = await api("/api/sessions/" + encodeURIComponent(selectedSessionId) + "/messages");
+    const result = await api("/api/sessions/" + encodeURIComponent(requestedSessionId) + "/messages");
+    if (selectedSessionId !== requestedSessionId) return;
     messages = result.messages;
     for (const message of messages) {
       const bubble = document.createElement("article");
@@ -529,7 +539,11 @@ async function loadMessages() {
       const content = document.createElement("p");
       content.textContent = message.content;
       const time = document.createElement("time");
-      time.textContent = new Date(message.createdAt).toLocaleString();
+      const createdAt = new Date(message.createdAt);
+      time.dateTime = createdAt.toISOString();
+      time.textContent = createdAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      time.title = createdAt.toLocaleString();
+      bubble.setAttribute("aria-label", "Your message at " + createdAt.toLocaleString());
       bubble.append(role, content, time);
       container.append(bubble);
     }
@@ -564,11 +578,28 @@ document.querySelector("#send-prompt").addEventListener("click", async () => {
     button.disabled = false;
   }
 });
-document.querySelector("#agent-input").addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && !event.shiftKey) {
+const composerInput = document.querySelector("#agent-input");
+function resizeComposer() {
+  composerInput.style.height = "auto";
+  composerInput.style.height = Math.min(composerInput.scrollHeight, 220) + "px";
+}
+composerInput.addEventListener("input", resizeComposer);
+composerInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
     event.preventDefault();
     document.querySelector("#send-prompt").click();
   }
+});
+
+document.addEventListener("keydown", (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    void createSession();
+  }
+});
+
+document.querySelectorAll(".tiny-plus").forEach((button) => {
+  button.addEventListener("click", () => void createSession());
 });
 
 window.addEventListener("pagehide", () => sessionEvents?.close());
