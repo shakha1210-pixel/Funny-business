@@ -81,7 +81,7 @@ The Workspace, Session, browser host, read-only filesystem, and user-message cap
 - [x] Split the non-reproducible setup-rollback cleanup concern into a separate API/design issue (#18); do not fabricate a test against the current synchronous service-registry disposer.
 - [x] Review and merge PR #17; issue #16 closed on merge commit `99aa21af798ed92899551f3884f7b6ea28920a2d`.
 - [x] Accept the setup-cleanup design direction and compatibility decision in ARCHITECTURE.md: `defer()` is additive to the private 0.1.0 in-repository contract; preserve setup-return behavior and define public SDK versioning before publication (#18).
-- [x] Implement and verify #18 on `feat/retryable-plugin-setup-cleanup`: pending records, dependency pinning, explicit/shutdown retry, diagnostics, reverse-order cleanup, async setup, and failure-injection tests; GitHub Actions run 47141405777 passed on Ubuntu/Windows/macOS.
+- [x] Implement and verify #18 on the clean `feat/retryable-plugin-setup-cleanup` branch, based directly on merged `main`: pending records, dependency pinning, explicit/shutdown retry, diagnostics, reverse-order cleanup, async setup, and failure-injection tests; code commit `0ee264a2fb7451d56be47cc16f98430c94f3f87e` passed CI on Ubuntu/Windows/macOS.
 
 ## Verification ledger
 
