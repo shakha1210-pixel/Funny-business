@@ -30,13 +30,13 @@ async function fixture(t) {
   return { filename, db };
 }
 
-function applyWorkspaceRename(db, { operationId, title }, commit = () => db.exec("COMMIT")) {
+function applyWorkspaceRename(db, { operationId, title, entityId = "workspace-0" }, commit = () => db.exec("COMMIT")) {
   const prior = db.prepare(
     "SELECT operation_kind,session_id,entity_id,change_sequence FROM operation_receipts WHERE operation_id=?",
   ).get(operationId);
   if (prior) {
     if (prior.operation_kind !== "workspace.rename" || prior.session_id !== null ||
-        prior.entity_id !== "workspace-0") {
+        prior.entity_id !== entityId) {
       throw new Error("idempotency key reused with a different operation payload");
     }
     return { replayed: true, changeSequence: prior.change_sequence };
@@ -47,15 +47,15 @@ function applyWorkspaceRename(db, { operationId, title }, commit = () => db.exec
     const now = 1_800_000_000_000;
     const updated = db.prepare(
       "UPDATE workspaces SET title=?,updated_at=? WHERE id=?",
-    ).run(title, now, "workspace-0");
+    ).run(title, now, entityId);
     if (Number(updated.changes) !== 1) throw new Error("workspace rename target missing");
     const change = db.prepare(
       "INSERT INTO change_log(operation_id,event_type,entity_type,entity_id,created_at) VALUES (?,?,?,?,?)",
-    ).run(operationId, "workspace.renamed", "workspace", "workspace-0", now);
+    ).run(operationId, "workspace.renamed", "workspace", entityId, now);
     const sequence = Number(change.lastInsertRowid);
     db.prepare(
       "INSERT INTO operation_receipts(operation_id,operation_kind,session_id,entity_id,change_sequence,created_at) VALUES (?,?,?,?,?,?)",
-    ).run(operationId, "workspace.rename", null, "workspace-0", sequence, now);
+    ).run(operationId, "workspace.rename", null, entityId, sequence, now);
     commit();
     return { replayed: false, changeSequence: sequence };
   } catch (error) {
@@ -173,6 +173,7 @@ test("reusing a v2 operation receipt for a different entity is rejected", async 
   assert.throws(() => applyWorkspaceRename(db, {
     operationId: "op-payload-conflict",
     title: "Different title",
+    entityId: "workspace-other",
   }), /different operation payload/);
   assert.equal(db.prepare("SELECT count(*) AS n FROM operation_receipts").get().n, 1);
   assert.equal(db.prepare("SELECT count(*) AS n FROM change_log").get().n, 1);
