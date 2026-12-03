@@ -140,6 +140,12 @@ async function main() {
       worker.on("error", rejectReady);
     }
     await ready;
+    // Attach lifecycle listeners before releasing the start barrier: a fast worker
+    // may finish while the injected lock is still being held by the parent.
+    const completions = workers.map((worker) => new Promise((resolve, reject) => {
+      worker.once("error", reject);
+      worker.once("exit", (code) => code === 0 ? resolve() : reject(new Error("worker exit " + code)));
+    }));
     if (injectBusyMs > 0) {
       db.exec("BEGIN IMMEDIATE");
       injectedLockHeld = true;
@@ -151,10 +157,7 @@ async function main() {
       db.exec("COMMIT");
       injectedLockHeld = false;
     }
-    await Promise.all(workers.map((worker) => new Promise((resolve, reject) => {
-      worker.once("error", reject);
-      worker.once("exit", (code) => code === 0 ? resolve() : reject(new Error("worker exit " + code)));
-    })));
+    await Promise.all(completions);
     const elapsedMs = performance.now() - started;
     const receipts = Number(db.prepare("SELECT count(*) AS count FROM operation_receipts").get().count);
     const changes = Number(db.prepare("SELECT count(*) AS count FROM change_log").get().count);
