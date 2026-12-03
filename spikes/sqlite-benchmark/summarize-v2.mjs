@@ -24,7 +24,7 @@ async function walk(directory) {
   for (const entry of entries) {
     const path = join(directory, entry.name);
     if (entry.isDirectory()) files.push(...await walk(path));
-    else if (entry.isFile() && /^repeat-.*\.json$/i.test(entry.name)) files.push(path);
+    else if (entry.isFile() && /^repeat-.*\\.json$/i.test(entry.name)) files.push(path);
   }
   return files;
 }
@@ -44,9 +44,14 @@ for (const file of files) {
   const result = artifact.result;
   if (artifact.artifactSchemaVersion !== 1 || !artifact.runId ||
       !Number.isSafeInteger(artifact.repetition) || artifact.repetition < 1 ||
+      !Number.isSafeInteger(artifact.repeats) || artifact.repeats < 1 ||
+      artifact.repetition > artifact.repeats ||
       result?.benchmark !== "sqlite-mixed-application-v1" ||
-      !Number.isFinite(result.operationsPerSecond) ||
-      !Number.isFinite(result.totalMs) ||
+      typeof result.runtime !== "string" || typeof result.arch !== "string" ||
+      typeof result.dataset !== "string" || typeof result.workloadFingerprint !== "string" ||
+      !Number.isFinite(result.operationsPerSecond) || result.operationsPerSecond <= 0 ||
+      !Number.isFinite(result.totalMs) || result.totalMs <= 0 ||
+      !Number.isFinite(result.latencyMs?.operation?.p50) ||
       !Number.isFinite(result.latencyMs?.operation?.p95) ||
       !Number.isFinite(result.latencyMs?.operation?.p99) ||
       result.integrity?.result !== "ok" ||
@@ -54,19 +59,34 @@ for (const file of files) {
     throw new Error(`Unexpected or incomplete v2 benchmark artifact: ${relative(root, file)}`);
   }
   const platform = normalizePlatform(result.platform);
-  const key = [platform, result.synchronous, result.adapter, result.workloadFingerprint].join("/");
+  const key = [
+    platform, result.runtime, result.arch, result.dataset,
+    result.synchronous, result.adapter, result.workloadFingerprint,
+  ].join("/");
   const samples = groups.get(key) ?? [];
-  samples.push({ ...result, repetition: artifact.repetition, runId: artifact.runId, source: relative(root, file) });
+  if (samples.some((sample) => sample.repetition === artifact.repetition)) {
+    throw new Error(`Duplicate repetition ${artifact.repetition} in group ${key}: ${relative(root, file)}`);
+  }
+  if (samples.some((sample) => sample.runId !== artifact.runId || sample.repeats !== artifact.repeats)) {
+    throw new Error(`Mixed run metadata in group ${key}: ${relative(root, file)}`);
+  }
+  samples.push({
+    ...result,
+    repetition: artifact.repetition,
+    repeats: artifact.repeats,
+    runId: artifact.runId,
+    source: relative(root, file),
+  });
   groups.set(key, samples);
 }
 let incomplete = 0;
 console.log(`SQLite benchmark v2 summary — ${files.length} raw repetitions`);
-console.log(`Expected repetitions per OS/sync/adapter/workload group: ${expectedRepeats}`);
+console.log(`Expected repetitions per OS/runtime/arch/dataset/sync/adapter/workload group: ${expectedRepeats}`);
 console.log("");
-console.log("| OS | Sync | Adapter | Runs | Median ops/s (min–max) | Median op p50 ms | Median op p95 ms | Median op p99 ms | Median total ms |");
-console.log("|---|---|---|---:|---:|---:|---:|---:|---:|");
+console.log("| OS | Node | Arch | Dataset | Sync | Adapter | Runs | Median ops/s (min–max) | Median op p50 ms | Median op p95 ms | Median op p99 ms | Median total ms |");
+console.log("|---|---|---|---|---|---|---:|---:|---:|---:|---:|---:|");
 for (const [key, samples] of [...groups.entries()].sort(([a], [b]) => a.localeCompare(b))) {
-  const [platform, synchronous, adapter] = key.split("/");
+  const [platform, runtime, arch, dataset, synchronous, adapter] = key.split("/");
   const throughput = samples.map((sample) => sample.operationsPerSecond);
   const p50 = samples.map((sample) => sample.latencyMs.operation.p50);
   const p95 = samples.map((sample) => sample.latencyMs.operation.p95);
@@ -74,11 +94,12 @@ for (const [key, samples] of [...groups.entries()].sort(([a], [b]) => a.localeCo
   const total = samples.map((sample) => sample.totalMs);
   const span = range(throughput);
   const count = samples.length === expectedRepeats ? String(samples.length) : `**${samples.length}** (expected ${expectedRepeats})`;
-  if (samples.length !== expectedRepeats) incomplete += 1;
-  console.log(`| ${platform} | ${synchronous} | ${adapter} | ${count} | ${median(throughput).toFixed(1)} (${span[0].toFixed(1)}–${span[1].toFixed(1)}) | ${median(p50).toFixed(4)} | ${median(p95).toFixed(4)} | ${median(p99).toFixed(4)} | ${median(total).toFixed(3)} |`);
+  if (samples.length !== expectedRepeats ||
+      samples.some((sample) => sample.repeats !== expectedRepeats)) incomplete += 1;
+  console.log(`| ${platform} | ${runtime} | ${arch} | ${dataset} | ${synchronous} | ${adapter} | ${count} | ${median(throughput).toFixed(1)} (${span[0].toFixed(1)}–${span[1].toFixed(1)}) | ${median(p50).toFixed(4)} | ${median(p95).toFixed(4)} | ${median(p99).toFixed(4)} | ${median(total).toFixed(3)} |`);
 }
 console.log("");
-console.log("Each JSON file preserves the complete per-run result plus run ID, repetition index, and capture timestamp. Compare only matching workload fingerprints, OS, sync mode, adapter, Node runtime, and dataset. Hosted CI measurements are noisy smoke evidence, not physical-device performance claims.");
+console.log("Each JSON file preserves the complete per-run result plus run ID, repetition index, and capture timestamp. Groups keep OS, Node runtime, architecture, dataset, sync mode, adapter, and workload fingerprint separate. Hosted CI measurements are noisy smoke evidence, not physical-device performance claims.");
 if (incomplete) {
   console.error(`Warning: ${incomplete} group(s) do not have the expected repetition count.`);
   process.exitCode = 2;
