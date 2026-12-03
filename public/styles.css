@@ -127,3 +127,6 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 @media(max-width:1180px){.app-shell{grid-template-columns:54px 220px minmax(380px,1fr) 285px}.agent-body{padding-left:25px;padding-right:25px}.composer-wrap{width:calc(100% - 36px)}}
 @media(max-width:920px){.app-shell{grid-template-columns:54px 220px minmax(0,1fr)}.main-area{display:none}.agent-panel{grid-column:3;border-right:0}.app-shell.context-hidden{grid-template-columns:54px 220px minmax(0,1fr)}.app-shell.sidebar-hidden{grid-template-columns:54px 0 minmax(0,1fr)}}
 @media(max-width:640px){.app-shell{grid-template-columns:48px minmax(0,1fr);min-height:560px}.sidebar{display:none}.agent-panel{grid-column:2}.rail{padding-top:12px}.brand-mark{margin-bottom:15px}.agent-header{height:52px;padding:0 13px}.agent-context{margin:9px 13px 0}.agent-body{padding:18px 15px 10px}.agent-body h3{font-size:26px}.conversation-empty>p{font-size:12px}.suggestion{min-height:50px}.composer-wrap{width:calc(100% - 22px);margin-bottom:9px}.agent-composer{padding:8px 9px}.agent-composer textarea{min-height:66px;font-size:12px}.composer-hint{display:none}.statusbar{font-size:8px}.statusbar>div{gap:6px}.topbar{padding:0 11px}}
+
+.resume-link{margin:10px 0 0 6px;padding:7px 4px;border:0;background:transparent;color:#9c91ba;text-align:left;font-size:10px}
+.resume-link:hover{color:#d8ccff}
