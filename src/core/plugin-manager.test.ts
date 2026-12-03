@@ -147,3 +147,56 @@ test("does not dispose a plugin twice when concurrent unmounts race", async () =
   assert.equal(disposeCount, 1);
   assert.equal(manager.list().length, 0);
 });
+
+test("shutdown reports blocked dependencies without misdiagnosing a cycle", async () => {
+  const manager = new PluginManager();
+  let dependentDisposeAttempts = 0;
+  let independentDisposed = false;
+
+  await manager.mount({
+    id: "base",
+    version: "1.0.0",
+    setup: () => undefined,
+  });
+  await manager.mount({
+    id: "dependent",
+    version: "1.0.0",
+    dependencies: ["base"],
+    setup() {
+      return () => {
+        dependentDisposeAttempts += 1;
+        if (dependentDisposeAttempts === 1) {
+          throw new Error("temporary dependent cleanup failure");
+        }
+      };
+    },
+  });
+  await manager.mount({
+    id: "independent",
+    version: "1.0.0",
+    setup() {
+      return () => {
+        independentDisposed = true;
+      };
+    },
+  });
+
+  await assert.rejects(manager.shutdown(), (error: unknown) => {
+    assert.ok(error instanceof AggregateError);
+    assert.match(error.message, /failed to stop/);
+    assert.doesNotMatch(error.message, /dependency cycle/i);
+    return true;
+  });
+
+  assert.equal(independentDisposed, true);
+  assert.deepEqual(
+    manager.list().map((plugin) => plugin.id).sort(),
+    ["base", "dependent"],
+  );
+  assert.equal(dependentDisposeAttempts, 1);
+
+  await manager.shutdown();
+  assert.equal(manager.list().length, 0);
+  assert.equal(dependentDisposeAttempts, 2);
+});
+
