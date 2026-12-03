@@ -19,7 +19,7 @@ The Workspace, Session, browser host, read-only filesystem, and user-message cap
 7. [x] Define and execute SQLite benchmark v2 methodology and hosted CI validation; retain physical-device, packaging, migration, and durability gates before selecting a production binding or rolling out storage.
 8. [x] Specify AgentRun/message/event schema, provider contract, state machine, and restart-interruption policy in the pure domain contract.
 9. [x] Define a binding-neutral transactional persistence adapter contract and reusable contract tests (PR #24; CI #503 passed on Ubuntu/Windows/macOS).
-10. [ ] Prove a host-owned Worker Thread boundary for the SQLite candidate, with bounded in-flight requests, WAL/FULL, atomic AgentRun writes, and receipt-based recovery (current spike; production adapter not yet promoted).
+10. [ ] Prove a host-owned Worker Thread boundary for the SQLite candidate, with bounded in-flight requests, WAL/FULL, atomic AgentRun writes, and receipt-based recovery (current spike; production adapter not yet promoted). Latest follow-up also reserves queue capacity before awaiting worker readiness and adds a delayed-startup regression test; cross-platform CI is pending.
 11. [ ] Complete versioned schema migrations, busy retry/backoff, worker shutdown/crash/queue tests, and physical-device/package validation before selecting a production binding.
 12. [ ] Implement the production SQLite adapter for the persistence contract and migration/rollback from JSON only after ADR-0001 gates pass.
 13. [ ] Implement the host-owned run coordinator with idempotent acceptance, bounded scheduling, cancellation, durable events, and restart reconciliation.
@@ -189,7 +189,7 @@ Planning baseline: `AGENT_RUNTIME_PLAN.md`. The existing Agent Runtime types are
 
 - [x] Accept SQLite as the target transactional architecture and document the initial WAL/FULL baseline plus production adoption gates in ADR-0001; binding and cutover remain gated.
 - [x] Define the binding-neutral persistence contract and contract tests (PR #24).
-- [ ] Promote the Worker Thread SQLite proof into a versioned, production-ready adapter only after binding/runtime, migration, backup/restore, worker, physical-device, packaging, and rollback gates pass.
+- [ ] Promote the Worker Thread SQLite proof into a versioned, production-ready adapter only after binding/runtime, migration, backup/restore, worker, physical-device, packaging, and rollback gates pass. Startup-time RPC admission is now included in the pending-request bound, with a delayed-startup regression test awaiting CI.
 - [ ] Implement host-owned Agent Runtime coordinator, bounded scheduler, idempotent acceptance, cancellation, and interrupted-run recovery.
 - [ ] Add deterministic test-only provider and lifecycle/failure/recovery tests; do not ship it as a production model.
 - [ ] Add host API for run submission, status, cancellation, and ordered resumable event feed.
