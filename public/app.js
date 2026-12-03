@@ -29,8 +29,8 @@ document.querySelector("#sidebar-toggle").addEventListener("click", () => {
   document.querySelector(".app-shell").classList.toggle("sidebar-hidden");
 });
 document.querySelector("#agent-collapse").addEventListener("click", () => {
-  document.querySelector("#agent-panel").classList.toggle("collapsed");
-  document.querySelector(".app-shell").classList.toggle("agent-hidden");
+  document.querySelector(".main-area").classList.toggle("collapsed");
+  document.querySelector(".app-shell").classList.toggle("context-hidden");
 });
 
 const dialog = document.querySelector("#workspace-dialog");
@@ -62,6 +62,8 @@ function updateWorkspaceContext(workspace) {
   chevron.textContent = "⌄";
   document.querySelector("#workspace-switcher").append(dot, name, chevron);
   document.querySelector("#agent-context-workspace").textContent = workspace?.title || "No workspace selected";
+  const composerWorkspace = document.querySelector("#composer-workspace");
+  if (composerWorkspace) composerWorkspace.textContent = workspace?.title || "Choose a workspace to begin";
 }
 
 function renderWorkspaces() {
@@ -505,15 +507,15 @@ document.querySelectorAll("[data-prompt]").forEach((button) => {
 async function loadMessages() {
   const container = document.querySelector("#agent-messages");
   const emptyIcon = document.querySelector(".agent-empty-icon");
-  const emptyHeading = document.querySelector(".agent-body > h3");
-  const emptyCopy = document.querySelector(".agent-body > p");
+  const emptyState = document.querySelector(".conversation-empty");
+  const emptyIcon = document.querySelector(".agent-empty-icon");
   const suggestions = document.querySelector(".suggestion-list");
   container.replaceChildren();
   messages = [];
   if (!selectedSessionId) {
     emptyIcon.hidden = false;
-    emptyHeading.hidden = false;
-    emptyCopy.hidden = false;
+    emptyState.hidden = false;
+    emptyIcon.hidden = false;
     suggestions.hidden = false;
     return;
   }
@@ -534,10 +536,8 @@ async function loadMessages() {
       container.append(bubble);
     }
     const hasMessages = messages.length > 0;
-    emptyIcon.hidden = hasMessages;
-    emptyHeading.hidden = hasMessages;
-    emptyCopy.hidden = hasMessages;
-    suggestions.hidden = hasMessages;
+    emptyState.hidden = hasMessages;
+    suggestions.hidden = false;
     container.scrollTop = container.scrollHeight;
   } catch (error) {
     notify(error instanceof Error ? error.message : "Could not load conversation");
