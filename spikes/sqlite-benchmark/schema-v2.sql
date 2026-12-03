@@ -114,7 +114,8 @@ CREATE TABLE change_log (
 CREATE TABLE operation_receipts (
   operation_id TEXT PRIMARY KEY CHECK (length(trim(operation_id)) > 0),
   operation_kind TEXT NOT NULL CHECK (length(trim(operation_kind)) > 0),
-  session_id TEXT NOT NULL REFERENCES sessions(id),
+  -- Workspace-level operations have no owning Session; keep this nullable.
+  session_id TEXT REFERENCES sessions(id),
   entity_id TEXT NOT NULL CHECK (length(trim(entity_id)) > 0),
   change_sequence INTEGER NOT NULL UNIQUE,
   created_at INTEGER NOT NULL CHECK (created_at >= 0),

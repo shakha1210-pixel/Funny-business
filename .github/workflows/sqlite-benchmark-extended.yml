@@ -1,0 +1,43 @@
+name: SQLite Benchmark (GitHub-hosted extended)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    name: Extended benchmark on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Record runner metadata
+        shell: bash
+        run: |
+          node --version
+          node -p "JSON.stringify({platform: process.platform, arch: process.arch, versions: process.versions}, null, 2)"
+          echo "Runner OS: $RUNNER_OS"
+          echo "Runner architecture: $RUNNER_ARCH"
+      - name: Run extended SQLite benchmark matrix
+        run: |
+          node spikes/sqlite-benchmark/matrix-v2.mjs --output=benchmark-results/sqlite-v2-extended --repeats=10 --iterations=5000 --warmup=500 --seed=funny-business-sqlite-v2-v1 --sync=FULL,NORMAL --timeout-ms=120000
+      - name: Summarize and validate benchmark artifacts
+        run: |
+          node spikes/sqlite-benchmark/summarize-v2.mjs benchmark-results/sqlite-v2-extended --expected-repeats=10
+      - name: Upload extended benchmark raw artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sqlite-benchmark-v2-extended-${{ runner.os }}-${{ github.run_id }}
+          path: benchmark-results/sqlite-v2-extended/
+          if-no-files-found: ignore
+          retention-days: 30

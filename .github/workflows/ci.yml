@@ -31,4 +31,16 @@ jobs:
         run: |
           node spikes/sqlite-benchmark/node.mjs --mode=sync --iterations=25 --warmup=5 --journal=WAL --synchronous=FULL
           node spikes/sqlite-benchmark/node.mjs --mode=worker --iterations=25 --warmup=5 --journal=WAL --synchronous=FULL
+      - name: Collect repeated SQLite benchmark v2 raw artifacts
+        run: |
+          node spikes/sqlite-benchmark/matrix-v2.mjs --output=benchmark-results/sqlite-v2 --repeats=3 --iterations=500 --warmup=50 --sync=FULL,NORMAL
+          node spikes/sqlite-benchmark/summarize-v2.mjs benchmark-results/sqlite-v2 --expected-repeats=3
+      - name: Upload SQLite benchmark v2 raw artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sqlite-benchmark-v2-${{ runner.os }}-${{ github.run_id }}
+          path: benchmark-results/sqlite-v2/
+          if-no-files-found: ignore
+          retention-days: 30
       - run: pnpm run build

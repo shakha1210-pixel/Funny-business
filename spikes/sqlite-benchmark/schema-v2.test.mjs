@@ -139,6 +139,33 @@ test("failed AgentRuns require structured failure details and terminal timestamp
   }
 });
 
+test("workspace-level operation receipts do not invent a Session association", () => {
+  const db = database();
+  try {
+    db.prepare(`
+      INSERT INTO workspaces(id, canonical_path, title, created_at, updated_at)
+      VALUES ('workspace-root', '/benchmark/root', 'Root', 100, 100)
+    `).run();
+    const change = db.prepare(`
+      INSERT INTO change_log(operation_id, event_type, entity_type, entity_id, created_at)
+      VALUES ('op-workspace-rename', 'workspace.renamed', 'workspace', 'workspace-root', 200)
+    `).run();
+    db.prepare(`
+      INSERT INTO operation_receipts(
+        operation_id, operation_kind, session_id, entity_id, change_sequence, created_at
+      ) VALUES ('op-workspace-rename', 'workspace.rename', NULL, 'workspace-root', ?, 200)
+    `).run(Number(change.lastInsertRowid));
+
+    const receipt = db.prepare(
+      "SELECT session_id, entity_id FROM operation_receipts WHERE operation_id = ?",
+    ).get("op-workspace-rename");
+    assert.equal(receipt.session_id, null);
+    assert.equal(receipt.entity_id, "workspace-root");
+  } finally {
+    db.close();
+  }
+});
+
 test("operation receipt must reference the matching committed change-log operation and sequence", () => {
   const db = database();
   try {

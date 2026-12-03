@@ -144,10 +144,9 @@ function createExecutor(db) {
         try {
           const result = statements.workspaceRename.run(operation.title, now, operation.workspaceId);
           if (Number(result.changes) !== 1) throw new Error("workspace rename target missing");
-          const sessionId = `${operation.workspaceId}-session-0`;
           recordMutation(operation, {
             kind: "workspace.rename", eventType: "workspace.renamed",
-            entityType: "workspace", entityId: operation.workspaceId, sessionId, now,
+            entityType: "workspace", entityId: operation.workspaceId, sessionId: null, now,
           });
           db.exec("COMMIT");
         } catch (error) {
