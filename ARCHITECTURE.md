@@ -255,7 +255,17 @@ Plugins declare stable ID, version, dependencies, services/events, requested per
 - Setup-time service registrations are rolled back in reverse order when setup fails. A plugin-specific disposer is only available after setup resolves successfully and returns it.
 - After successful mount, cleanup runs in reverse registration order. Successful cleanup steps are removed; failed steps remain attached to the mounted plugin so a later unmount/shutdown can retry them.
 - Shutdown attempts independent dependency branches even when one branch is blocked by a failed disposer. It reports a dependency cycle only when the remaining unattempted graph actually contains one; an acyclic remainder may instead be blocked by an earlier cleanup failure.
-- **Known design gap:** if setup fails and a setup-time disposer itself fails, the current rollback path reports the error but does not retain that disposer for retry. The current public service-registry disposer is synchronous map deletion, so this failure is not presently reproducible through that API. A future cleanup-registration API and ownership model require a separate design decision tracked in issue #18; do not invent a regression test for an unreachable failure path.
+
+### Accepted design direction: retryable setup cleanup (issue #18; not implemented)
+- Add a setup-scoped `PluginContext.defer(disposer)` registrar. A plugin calls it immediately after acquiring a resource and before the next fallible or awaited setup operation. The registrar is valid only while that plugin's `setup()` call is active; calls through a retained context after setup settles are rejected.
+- `services.provide()` remains self-registering. Its returned disposer must not be passed to `defer()` again.
+- Preserve the existing setup-return disposer contract. On successful setup, that returned disposer is the final cleanup registration; normal reverse-order teardown therefore runs it before earlier `defer()` registrations.
+- On setup failure, run all registered cleanup steps in reverse order. Remove successful steps; retain failed steps in a manager-owned pending-cleanup record keyed by plugin ID, together with declared dependencies, the original setup error, and the latest cleanup error.
+- A pending-cleanup record is not a mounted plugin and must not appear as one in mounted-plugin queries. It reserves its plugin ID against remount and pins its declared dependencies until cleanup succeeds.
+- Provide explicit `retryPendingCleanup(pluginId)` in addition to shutdown retry. Provide `listPendingCleanup()` diagnostics exposing plugin ID, dependencies, and latest cleanup error without conflating pending records with mounted plugins.
+- Shutdown treats pending-cleanup records as dependency-graph nodes alongside mounted plugins: clean a dependent's pending resources before its dependencies, continue independent branches, retain failures for later retry, and distinguish blocked acyclic branches from real cycles.
+- **Compatibility gate:** decide the public `PluginContext` API/versioning impact before implementation. This is an accepted design direction, not implementation approval; issue #18 owns implementation and tests.
+- The current service-registry disposer is synchronous map deletion, so its failure is not a realistic public-API regression path today. Do not fabricate a failure test until a genuinely fallible setup-time cleanup can be registered through the new API.
 
 Potential categories: model provider, agent tool, gateway, workspace provider, notebook provider, UI extension, skill pack, storage provider. Plugin isolation and manifest compatibility are not implemented yet. A plugin process is not automatically a sandbox.
 
