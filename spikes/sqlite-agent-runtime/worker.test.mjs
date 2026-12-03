@@ -95,7 +95,7 @@ test("a failed write rolls back the run, message, receipt, and event together", 
   const first = makeInput(1);
   await worker.acceptRun(first);
   const second = makeInput(2, {
-    userMessage: { ...makeInput(1).userMessage, content: "duplicate message ID" },
+    userMessage: { ...makeInput(2).userMessage, id: first.userMessage.id, content: "duplicate message ID" },
   });
 
   await assert.rejects(worker.acceptRun(second), /UNIQUE constraint failed/);
