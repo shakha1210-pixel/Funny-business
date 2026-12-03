@@ -3,6 +3,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+
+const workerTest = (name, fn) => test(name, { timeout: 15_000 }, fn);
 import {
   SqliteAgentRuntimeWorker,
   SqliteWorkerQueueFullError,
@@ -47,7 +49,7 @@ function makeInput(index = 1, overrides = {}) {
   };
 }
 
-test("SQLite Agent Runtime worker uses WAL, FULL synchronous, and foreign keys", async (t) => {
+workerTest("SQLite Agent Runtime worker uses WAL, FULL synchronous, and foreign keys", async (t) => {
   const { worker } = await createWorker(t);
   assert.deepEqual(await worker.diagnostics(), {
     journalMode: "wal",
@@ -56,7 +58,7 @@ test("SQLite Agent Runtime worker uses WAL, FULL synchronous, and foreign keys",
   });
 });
 
-test("worker atomically accepts a message, queued run, receipt, and durable event", async (t) => {
+workerTest("worker atomically accepts a message, queued run, receipt, and durable event", async (t) => {
   const { worker } = await createWorker(t);
   const input = makeInput();
   const accepted = await worker.acceptRun(input);
@@ -74,7 +76,7 @@ test("worker atomically accepts a message, queued run, receipt, and durable even
   assert.deepEqual(await worker.listEvents(input.run.id), [accepted.queuedEvent]);
 });
 
-test("same operation and payload replay the durable acceptance; mismatched payload is rejected", async (t) => {
+workerTest("same operation and payload replay the durable acceptance; mismatched payload is rejected", async (t) => {
   const { worker } = await createWorker(t);
   const input = makeInput();
   const first = await worker.acceptRun(input);
@@ -90,7 +92,7 @@ test("same operation and payload replay the durable acceptance; mismatched paylo
   assert.equal((await worker.listEvents(input.run.id)).length, 1);
 });
 
-test("a failed write rolls back the run, message, receipt, and event together", async (t) => {
+workerTest("a failed write rolls back the run, message, receipt, and event together", async (t) => {
   const { worker } = await createWorker(t);
   const first = makeInput(1);
   await worker.acceptRun(first);
@@ -105,7 +107,7 @@ test("a failed write rolls back the run, message, receipt, and event together", 
   assert.equal((await worker.listMessages(first.run.sessionId)).length, 1);
 });
 
-test("event sequence is globally monotonic across runs and run lifecycle writes", async (t) => {
+workerTest("event sequence is globally monotonic across runs and run lifecycle writes", async (t) => {
   const { worker } = await createWorker(t);
   const first = makeInput(1);
   const second = makeInput(2);
@@ -142,7 +144,7 @@ test("event sequence is globally monotonic across runs and run lifecycle writes"
   assert.equal((await worker.getRun(first.run.id)).status, "completed");
 });
 
-test("failed terminal transition rolls back and leaves the run running", async (t) => {
+workerTest("failed terminal transition rolls back and leaves the run running", async (t) => {
   const { worker } = await createWorker(t);
   const input = makeInput();
   await worker.acceptRun(input);
@@ -156,7 +158,7 @@ test("failed terminal transition rolls back and leaves the run running", async (
   assert.equal((await worker.listEvents(input.run.id)).length, 2);
 });
 
-test("a restarted worker recovers a committed operation receipt without duplicating records", async (t) => {
+workerTest("a restarted worker recovers a committed operation receipt without duplicating records", async (t) => {
   const { worker, filename } = await createWorker(t);
   const input = makeInput();
   const accepted = await worker.acceptRun(input);
@@ -174,7 +176,7 @@ test("a restarted worker recovers a committed operation receipt without duplicat
   assert.equal((await reopened.listEvents(input.run.id)).length, 1);
 });
 
-test("worker RPC applies a bounded pending-request limit", async (t) => {
+workerTest("worker RPC applies a bounded pending-request limit", async (t) => {
   const { worker } = await createWorker(t, { maxPendingRequests: 1 });
   const first = worker.getRun("missing-run");
   const second = worker.getRun("another-missing-run");
@@ -183,7 +185,7 @@ test("worker RPC applies a bounded pending-request limit", async (t) => {
   assert.equal(worker.pendingRequests, 0);
 });
 
-test("forced worker termination rejects outstanding work and marks the client unavailable", async (t) => {
+workerTest("forced worker termination rejects outstanding work and marks the client unavailable", async (t) => {
   const { worker } = await createWorker(t);
   const pending = worker.getRun("missing-run");
   const rejection = assert.rejects(pending, /terminated|exited unexpectedly/);
