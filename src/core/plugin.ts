@@ -24,6 +24,11 @@ export interface ServiceRegistry {
 export interface PluginContext {
   readonly services: ServiceRegistry;
   readonly logger: Logger;
+  /**
+   * Register cleanup for a resource acquired during setup.
+   * The registration function is valid only until setup settles.
+   */
+  defer(disposer: Disposer): void;
 }
 
 export interface PluginDefinition {
@@ -38,4 +43,16 @@ export interface MountedPlugin {
   readonly version: string;
   readonly dependencies: readonly string[];
   dispose(): Promise<void>;
+}
+
+/**
+ * A read-only diagnostic snapshot. Cleanup callbacks and internal errors are
+ * deliberately not exposed outside PluginManager.
+ */
+export interface PendingCleanupInfo {
+  readonly id: string;
+  readonly version: string;
+  readonly dependencies: readonly string[];
+  readonly setupError: string;
+  readonly latestCleanupError: string;
 }
