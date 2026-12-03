@@ -79,12 +79,13 @@ The Workspace, Session, browser host, read-only filesystem, and user-message cap
 - [x] Add regression coverage for shutdown when a dependent plugin's disposer fails; verify independent plugins are still stopped and failed cleanup remains retryable (PR #17).
 - [x] Fix shutdown's false dependency-cycle diagnosis for an acyclic graph blocked by failed cleanup (PR #17).
 - [x] Split the non-reproducible setup-rollback cleanup concern into a separate API/design issue (#18); do not fabricate a test against the current synchronous service-registry disposer.
-- [ ] Complete review and merge PR #17; issue #16 closes on merge.
+- [x] Review and merge PR #17; issue #16 closed on merge commit `99aa21af798ed92899551f3884f7b6ea28920a2d`.
 - [x] Accept the setup-cleanup design direction and compatibility decision in ARCHITECTURE.md: `defer()` is additive to the private 0.1.0 in-repository contract; preserve setup-return behavior and define public SDK versioning before publication (#18).
-- [ ] Implement the accepted setup-cleanup design with pending records, dependency pinning, explicit/shutdown retry, diagnostics, and failure-injection tests (#18).
+- [x] Implement and verify #18 on `feat/retryable-plugin-setup-cleanup`: pending records, dependency pinning, explicit/shutdown retry, diagnostics, reverse-order cleanup, async setup, and failure-injection tests; GitHub Actions run 47141405777 passed on Ubuntu/Windows/macOS.
 
 ## Verification ledger
 
+- [x] GitHub Actions run 47141405777 — PR #19 retryable setup cleanup, Node 22 typecheck, full tests, benchmark smoke checks, and build; Ubuntu/Windows/macOS success (head `0ee264a2fb7451d56be47cc16f98430c94f3f87e`).
 - [x] GitHub Actions run 47137243282 — PR #17 plugin shutdown regression, typecheck, full tests, SQLite benchmark smoke checks, and build; Ubuntu/Windows/macOS success.
 - [x] GitHub Actions run 46024330392 — repeated SQLite WAL/FULL and WAL/NORMAL benchmark matrix; Ubuntu/Windows/macOS success, 30 JSON samples plus summary.md per OS.
 - [x] GitHub Actions run 45911318923 — Agent Runtime contract + lifecycle tests, typecheck, full tests, benchmark smoke checks, and build; Ubuntu/Windows/macOS success.
