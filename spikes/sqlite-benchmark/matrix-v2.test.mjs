@@ -42,8 +42,9 @@ test("matrix runner stores complete raw repetitions and summarizer groups by OS 
   assert.equal(summary.status, 0, summary.stderr);
   assert.match(summary.stdout, /SQLite benchmark v2 summary — 4 raw repetitions/);
   const platform = ({ win32: "windows", darwin: "macos" })[process.platform] ?? process.platform;
-  assert.ok(summary.stdout.includes(`| ${platform} | FULL | node:sqlite DatabaseSync | 2 |`));
-  assert.ok(summary.stdout.includes(`| ${platform} | NORMAL | node:sqlite DatabaseSync | 2 |`));
+  assert.ok(summary.stdout.includes(`| ${platform} | ${process.version} | ${process.arch} |`));
+  assert.ok(summary.stdout.includes("| FULL | node:sqlite DatabaseSync | 2 |"));
+  assert.ok(summary.stdout.includes("| NORMAL | node:sqlite DatabaseSync | 2 |"));
 });
 
 test("v2 summarizer rejects incomplete repetition groups", async (t) => {
@@ -57,4 +58,23 @@ test("v2 summarizer rejects incomplete repetition groups", async (t) => {
   const summary = spawnSync(process.execPath, [summarizer, output, "--expected-repeats=3"], { encoding: "utf8" });
   assert.equal(summary.status, 2);
   assert.match(summary.stderr, /do not have the expected repetition count/);
+});
+
+
+test("v2 summarizer rejects duplicate repetition indexes instead of inflating sample counts", async (t) => {
+  const output = join(directory, "duplicates");
+  t.after(() => rm(output, { recursive: true, force: true }));
+  const run = spawnSync(process.execPath, [
+    runner, `--output=${output}`, "--repeats=1", "--iterations=5",
+    "--warmup=0", "--sync=FULL",
+  ], { encoding: "utf8", timeout: 120_000 });
+  assert.equal(run.status, 0, run.stderr || run.stdout);
+
+  const original = JSON.parse(await readFile(join(output, "repeat-full-001.json"), "utf8"));
+  await import("node:fs/promises").then(({ writeFile }) =>
+    writeFile(join(output, "repeat-full-duplicate.json"), JSON.stringify(original))
+  );
+  const summary = spawnSync(process.execPath, [summarizer, output, "--expected-repeats=1"], { encoding: "utf8" });
+  assert.notEqual(summary.status, 0);
+  assert.match(summary.stderr, /Duplicate repetition 1/);
 });
