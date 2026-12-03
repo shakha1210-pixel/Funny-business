@@ -525,11 +525,12 @@ async function createSession() {
   document.querySelector(selector).addEventListener("click", createSession);
 });
 document.querySelector("#resume-task").addEventListener("click", () => {
+  saveCurrentDraft();
   const latest = sessions.find((item) => item.status === "active");
   if (!latest) return createSession();
   selectedSessionId = latest.id;
   loadSessions();
-  void loadMessages();
+  void loadMessages().then(restoreCurrentDraft);
   document.querySelector("#agent-input").focus();
   notify("Resumed session: " + latest.title);
 });
@@ -607,6 +608,7 @@ document.querySelector("#send-prompt").addEventListener("click", async () => {
       body: JSON.stringify({ content }),
     });
     input.value = "";
+    resizeComposer();
     saveCurrentDraft();
     updateComposerState();
     await loadMessages();
@@ -614,7 +616,7 @@ document.querySelector("#send-prompt").addEventListener("click", async () => {
   } catch (error) {
     notify(error instanceof Error ? error.message : "Message could not be saved");
   } finally {
-    button.disabled = false;
+    updateComposerState();
   }
 });
 const composerInput = document.querySelector("#agent-input");
