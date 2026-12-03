@@ -6,7 +6,7 @@ This protocol defines how to collect comparable local evidence for the SQLite v2
 
 ## 1. Scope and comparison rules
 
-- Run on representative physical Windows, macOS, and Linux devices. Hosted CI is a smoke/reproducibility signal only and must not be pooled with local measurements.
+- Physical-device runs on representative Windows, macOS, and Linux hardware remain the target for device-specific conclusions. GitHub-hosted runners are virtualized CI environments: use them for repeatable cross-OS hosted comparisons only, label them as hosted, and never pool them with physical-device measurements.
 - Compare FULL and NORMAL as separate durability configurations. FULL is the conservative baseline. NORMAL is a comparison only; throughput alone cannot justify changing durability policy.
 - Use the same commit, Node version, benchmark scripts, seed, iteration count, warm-up count, schema, workload fingerprint, and sync modes on every device.
 - Run one benchmark at a time on a device. Do not run the matrix concurrently with builds, tests, backups, indexing, or other disk-heavy work.
@@ -119,3 +119,12 @@ Compare FULL against NORMAL only on the same device and within the same controll
 - [ ] FULL/NORMAL comparison reviewed per device
 - [ ] Correctness, recovery, durability, backup/restore, migration/rollback, provenance and license gates reviewed
 - [ ] Separate architecture decision drafted and reviewed
+
+
+## 10. GitHub-hosted extended run
+
+The repository includes a manually triggered workflow at `.github/workflows/sqlite-benchmark-extended.yml`. After that workflow is available on the repository's default branch, run it from **GitHub → Actions → SQLite Benchmark (GitHub-hosted extended) → Run workflow**.
+
+It runs the same extended profile on GitHub-hosted Ubuntu, Windows, and macOS runners: 10 fresh-process repetitions, 5,000 measured iterations, 500 warm-up iterations, and both FULL and NORMAL. Each OS job validates its summary and uploads the complete raw JSON artifacts and manifest for 30 days.
+
+Treat these outputs as **GitHub-hosted virtual-runner results**, not physical-device results. Runner hardware and virtualization are provider-managed and may change between runs; record the workflow run ID and compare only like-for-like runner strata. The workflow does not establish performance on a user's own computer and cannot replace the physical-device protocol above.
