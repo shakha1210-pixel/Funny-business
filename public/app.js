@@ -506,14 +506,12 @@ document.querySelectorAll("[data-prompt]").forEach((button) => {
 });
 async function loadMessages() {
   const container = document.querySelector("#agent-messages");
-  const emptyIcon = document.querySelector(".agent-empty-icon");
   const emptyState = document.querySelector(".conversation-empty");
   const emptyIcon = document.querySelector(".agent-empty-icon");
   const suggestions = document.querySelector(".suggestion-list");
   container.replaceChildren();
   messages = [];
   if (!selectedSessionId) {
-    emptyIcon.hidden = false;
     emptyState.hidden = false;
     emptyIcon.hidden = false;
     suggestions.hidden = false;
