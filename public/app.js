@@ -482,8 +482,10 @@ async function createSession() {
     await loadMessages();
     document.querySelector("#agent-input").focus();
     notify("Session created: " + result.session.title);
+    return result.session.id;
   } catch (error) {
     notify(error instanceof Error ? error.message : "Could not create Session");
+    return null;
   }
 }
 
@@ -559,11 +561,14 @@ async function loadMessages() {
 document.querySelector("#send-prompt").addEventListener("click", async () => {
   const input = document.querySelector("#agent-input");
   const content = input.value.trim();
-  if (!content) return notify("Write a task first.");
-  if (!selectedSessionId) return notify("Create or select a Session first.");
+  if (!content) return notify("Write a message first.");
   const button = document.querySelector("#send-prompt");
   button.disabled = true;
   try {
+    if (!selectedSessionId) {
+      const createdSessionId = await createSession();
+      if (!createdSessionId) return;
+    }
     await api("/api/sessions/" + encodeURIComponent(selectedSessionId) + "/messages", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
