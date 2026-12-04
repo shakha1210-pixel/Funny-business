@@ -168,12 +168,17 @@ workerTest("a restarted worker recovers a committed operation receipt without du
   t.after(async () => {
     try { await reopened.close(); } catch { await reopened.terminate().catch(() => {}); }
   });
+
   const receipt = await reopened.getOperationReceipt(input.operationId);
-  assert.deepEqual(receipt, accepted.receipt);
+  assert.deepEqual(receipt, accepted.receipt, "receipt must survive worker termination and database reopen");
   const replay = await reopened.acceptRun(input);
-  assert.equal(replay.replayed, true);
-  assert.equal((await reopened.listMessages(input.run.sessionId)).length, 1);
-  assert.equal((await reopened.listEvents(input.run.id)).length, 1);
+  assert.equal(replay.replayed, true, "replayed acceptance must be marked as replayed");
+  assert.deepEqual(replay.receipt, accepted.receipt, "replay must return the original durable receipt");
+  const messages = await reopened.listMessages(input.run.sessionId);
+  assert.equal(messages.length, 1, "receipt replay must not duplicate the user message");
+  const events = await reopened.listEvents(input.run.id);
+  assert.equal(events.length, 1, "receipt replay must not duplicate the queued event");
+  await reopened.close();
 });
 
 workerTest("worker RPC applies the pending-request limit before worker readiness", async (t) => {
