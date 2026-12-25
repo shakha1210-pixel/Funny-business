@@ -179,3 +179,16 @@ Within this workload, NORMAL increased median throughput over FULL on every OS a
 - When a dependency blocks work, record the blocker and continue with a safe independent task.
 - Do not silently change an architecture proposal into an accepted decision.
 - Do not remove a limitation from this file until tests and implementation close it.
+
+## Phase 4 — Agent Runtime and Composer integration
+
+Planning baseline: `AGENT_RUNTIME_PLAN.md`. The existing Agent Runtime types are contracts only; no coordinator/provider/tool execution is implemented. Do not treat this plan as completed implementation.
+
+- [ ] Decide and document the production transaction adapter and durability policy; SQLite remains an evaluation candidate and JSON remains the prototype store.
+- [ ] Define durable run, message, idempotency receipt, and ordered event persistence with migrations and crash-recovery semantics.
+- [ ] Implement host-owned Agent Runtime coordinator, bounded scheduler, idempotent acceptance, cancellation, and interrupted-run recovery.
+- [ ] Add deterministic test-only provider and lifecycle/failure/recovery tests; do not ship it as a production model.
+- [ ] Add host API for run submission, status, cancellation, and ordered resumable event feed.
+- [ ] Integrate Composer with durable run submission and persisted assistant responses/status.
+- [ ] Add a real provider adapter only with host-owned secrets, explicit provider choice, and user-visible data-egress consent.
+- [ ] Keep model-invoked tools disabled until an OS-enforced sandbox, permission broker, approval queue, audit, and rollback are accepted; current filesystem adapter is not safe for untrusted agent execution.
