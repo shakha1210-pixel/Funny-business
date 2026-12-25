@@ -4,7 +4,7 @@ This is the single living task ledger. Keep it adjacent to the root README. Upda
 
 ## Current checkpoint
 
-**Active milestone:** Agent Runtime transactional persistence adapter contract. SQLite is the accepted target architecture (ADR-0001); binding selection and production rollout remain gated.
+**Active milestone:** Close SQLite production-adoption gates before implementing the production adapter. The experimental Worker Thread proof is merged; SQLite remains the target architecture, but JSON is still the active application store.
 
 The Workspace, Session, browser host, read-only filesystem, and user-message capture vertical slices exist. A real model provider, assistant messages, tool execution, and resumable agent runs do not exist yet.
 
@@ -19,11 +19,13 @@ The Workspace, Session, browser host, read-only filesystem, and user-message cap
 7. [x] Define and execute SQLite benchmark v2 methodology and hosted CI validation; retain physical-device, packaging, migration, and durability gates before selecting a production binding or rolling out storage.
 8. [x] Specify AgentRun/message/event schema, provider contract, state machine, and restart-interruption policy in the pure domain contract.
 9. [x] Define a binding-neutral transactional persistence adapter and reusable contract tests (PR #24; contract suite merged).
-10. [ ] Implement the SQLite adapter behind a host-owned worker boundary; keep JSON as the active prototype until migration/rollback gates pass.
-11. [ ] Implement the host-owned run coordinator with idempotent acceptance, bounded scheduling, cancellation, durable events, and restart reconciliation.
-12. [ ] Add assistant/tool message persistence projections and host API/feed/Composer integration.
-13. [ ] Add real local/hosted model providers only after provider boundary, credentials, network policy, and explicit data-egress consent pass review.
-14. [ ] Only then expand tool execution, permission approvals, and OS sandbox integration.
+10. [x] Prove the experimental SQLite Worker Thread boundary with bounded RPC, atomic acceptance, durable receipts/events, lifecycle writes, restart recovery, and three-OS CI (PR #27; merge `913ad07`). This is not a production adapter.
+11. [ ] Complete production-adoption gates: select/pin a supported binding and Node range; validate physical devices; add versioned migrations, backup/restore, integrity and rollback; test worker queue/shutdown/crash and busy retry; review packaging/license/provenance; record a follow-up ADR.
+12. [ ] Implement the production SQLite adapter and JSON migration only after every ADR-0001 adoption gate passes.
+13. [ ] Implement the host-owned run coordinator with idempotent acceptance, bounded scheduling, cancellation, durable events, and restart reconciliation.
+14. [ ] Add assistant/tool message persistence projections and host API/feed/Composer integration.
+15. [ ] Add real local/hosted model providers only after provider boundary, credentials, network policy, and explicit data-egress consent pass review.
+16. [ ] Only then expand tool execution, permission approvals, and OS sandbox integration.
 
 
 ## Current benchmark v2 checkpoint
