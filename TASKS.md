@@ -18,7 +18,7 @@ The Workspace, Session, browser host, read-only filesystem, and user-message cap
 6. [x] Rerun the corrected FULL/NORMAL benchmark on all three OSes and inspect all 90 JSON samples plus per-OS summary.md artifacts (runs 45971533752 and 46024330392).
 7. [x] Define and execute SQLite benchmark v2 methodology and hosted CI validation; retain physical-device, packaging, migration, and durability gates before selecting a production binding or rolling out storage.
 8. [x] Specify AgentRun/message/event schema, provider contract, state machine, and restart-interruption policy in the pure domain contract.
-9. [ ] Define a binding-neutral transactional persistence adapter and reusable contract tests (current implementation slice).
+9. [x] Define a binding-neutral transactional persistence adapter and reusable contract tests (PR #24; contract suite merged).
 10. [ ] Implement the SQLite adapter behind a host-owned worker boundary; keep JSON as the active prototype until migration/rollback gates pass.
 11. [ ] Implement the host-owned run coordinator with idempotent acceptance, bounded scheduling, cancellation, durable events, and restart reconciliation.
 12. [ ] Add assistant/tool message persistence projections and host API/feed/Composer integration.
@@ -193,3 +193,8 @@ Planning baseline: `AGENT_RUNTIME_PLAN.md`. The existing Agent Runtime types are
 - [ ] Integrate Composer with durable run submission and persisted assistant responses/status.
 - [ ] Add a real provider adapter only with host-owned secrets, explicit provider choice, and user-visible data-egress consent.
 - [ ] Keep model-invoked tools disabled until an OS-enforced sandbox, permission broker, approval queue, audit, and rollback are accepted; current filesystem adapter is not safe for untrusted agent execution.
+
+
+## Experimental SQLite worker spike
+
+- [x] Add the experimental `node:worker_threads` SQLite Agent Runtime persistence slice with bounded RPC, atomic run acceptance, durable receipts/events, lifecycle writes, restart recovery, and failure/queue tests. This remains a spike only; JSON is still the active application store and production adapter/migration gates remain open.
